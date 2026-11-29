@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}FAQ — Build Belgium{% endblock %}
+{% block content %}
+<section class="page-hero section-wrap compact-hero">
+  <div class="eyebrow"><span class="eyebrow-line"></span> THE PRACTICAL STUFF / 02</div>
+  <h1>GOOD<br>QUESTIONS<span class="period">.</span></h1>
+  <p class="page-lede">A few things you might be wondering. More details will appear as the event takes shape.</p>
+</section>
+<section class="faq-list section-wrap">
+  <details open><summary><span>01</span> What is a hackathon?</summary><p>A hackathon is an event where people work together to create a project in a limited amount of time. That project could be an app, a game, a website, a hardware invention, or something completely different.</p></details>
+  <details><summary><span>02</span> Do I need programming experience?</summary><p>No. Build Belgium is intended to be beginner-friendly. Curiosity and a willingness to try matter more than your current skill level.</p></details>
+  <details><summary><span>03</span> Who can participate?</summary><p>The event is designed for teenagers. The exact age range and participation requirements will be published with the registration information.</p></details>
+  <details><summary><span>04</span> When and where is it happening?</summary><p>The first edition is planned for March 2027 in Belgium. The exact date and venue have not yet been announced.</p></details>
+  <details><summary><span>05</span> Do I need to come with a team?</summary><p>Team arrangements are still being finalised. You do not need to have everything figured out before getting in touch.</p></details>
+  <details><summary><span>06</span> How much does it cost?</summary><p>Participation details, including any costs, will be announced before registration opens.</p></details>
+</section>
+<section class="faq-footer section-wrap"><p>STILL WONDERING?</p><a class="text-link" href="{{ url_for('contact') }}">ASK US SOMETHING ↗</a></section>
+{% endblock %}
