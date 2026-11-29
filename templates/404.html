@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Page not found — Build Belgium{% endblock %}
+{% block content %}
+<section class="page-hero section-wrap compact-hero"><div class="eyebrow">ERROR / 404</div><h1>WELL,<br>THAT'S<br><span class="outline-text">A BUG.</span></h1><p class="page-lede">This page doesn't exist. Maybe it hasn't been built yet.</p><a class="button button-dark" href="{{ url_for('index') }}">BACK HOME ↗</a></section>
+{% endblock %}

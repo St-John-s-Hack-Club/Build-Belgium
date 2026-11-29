@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}The idea — Build Belgium{% endblock %}
+{% block content %}
+<section class="page-hero section-wrap">
+  <div class="eyebrow"><span class="eyebrow-line"></span> THE IDEA / 01</div>
+  <h1>BUILT BY<br>STUDENTS<span class="period">.</span><br><span class="outline-text">FOR STUDENTS.</span></h1>
+  <p class="page-lede">Build Belgium is a hackathon made by teenagers who think making things is better when you do it together.</p>
+</section>
+<section class="about-body section-wrap">
+  <div class="section-index">WHY WE'RE DOING THIS</div>
+  <div class="about-columns">
+    <h2>BIG IDEAS<br>DON'T HAVE<br>AN AGE LIMIT.</h2>
+    <div><p>Technology can feel like a closed club. You need the right classes, the right equipment, or years of experience before you're allowed to make something interesting.</p><p>We don't buy that. Build Belgium is about giving young people the space, time, and community to experiment. You can arrive with a finished idea or absolutely no idea at all.</p><p>Work with a team, learn something new, make a mess, solve a problem, and leave with something that didn't exist before.</p></div>
+  </div>
+</section>
+<section class="manifesto section-wrap">
+  <span class="section-index">THE UNOFFICIAL RULEBOOK</span>
+  <div class="manifesto-list"><p><b>01</b> Curiosity beats experience.</p><p><b>02</b> Half-finished is better than never-started.</p><p><b>03</b> Help each other out.</p><p><b>04</b> Weird ideas are welcome.</p></div>
+</section>
+<section class="page-bottom-cta section-wrap"><h2>GOT AN IDEA?<br><span>GOOD.</span></h2><a class="button button-dark" href="{{ url_for('contact') }}">GET IN TOUCH ↗</a></section>
+{% endblock %}
