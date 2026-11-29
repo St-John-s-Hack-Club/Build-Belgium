@@ -1,14 +1,21 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, send_from_directory, request
 from dotenv import load_dotenv
 import os
 
-app = Flask(__name__)
+
+app = Flask(__name__, static_folder="static")
 load_dotenv(".env")
+
 
 
 @app.route("/")
 def index():
     return render_template("index.html", page="home")
+
+@app.route('/robots.txt')
+@app.route('/sitemap.xml')
+def static_from_root():
+    return send_from_directory(app.static_folder, request.path[1:])
 
 @app.route("/about")
 def about():
