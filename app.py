@@ -1,6 +1,10 @@
 from flask import Flask, render_template
+from dotenv import load_dotenv
+import os
 
 app = Flask(__name__)
+load_dotenv(".env")
+
 
 @app.route("/")
 def index():
@@ -18,6 +22,9 @@ def faq():
 def contact():
     return render_template("contact.html", page="contact")
 
+@app.route("/privacy")
+def privacy():
+    return render_template("RGPD.html", page="privacy")
 @app.errorhandler(404)
 def page_not_found(error):
     return render_template("404.html", page="404"), 404
