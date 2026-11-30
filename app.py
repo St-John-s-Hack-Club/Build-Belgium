@@ -1,12 +1,14 @@
-from flask import Flask, render_template, send_from_directory, request
+from flask import Flask, render_template, send_from_directory, request, url_for, redirect, flash
 from dotenv import load_dotenv
 import os
-
+import utils
+import sqlite3
 
 app = Flask(__name__, static_folder="static")
 load_dotenv(".env")
 
-
+con = sqlite3.connect("database/notes.db")
+cur = con.cursor()
 
 @app.route("/")
 def index():
@@ -32,6 +34,21 @@ def contact():
 @app.route("/privacy")
 def privacy():
     return render_template("RGPD.html", page="privacy")
+
+@app.route("/note", methods=["GET", "POST"])
+def note():
+    if request.method == "GET":  
+        return render_template("note.html", page="note")
+
+    uname = request.form.get("name")
+    email = request.form.get("email")
+    subject = request.form.get("subject")
+    message = request.form.get("message")
+    utils.add_entry(uname, email, subject,message)
+    flash("Message sent. We will try to get back to you in two business days.", "message")
+    return redirect(url_for('note'))
+    
+
 @app.errorhandler(404)
 def page_not_found(error):
     return render_template("404.html", page="404"), 404

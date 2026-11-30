@@ -1,0 +1,298 @@
+
+{% extends "base.html" %}
+{% set page = "contact" %}
+
+{% block title %}Contact Us — Build Belgium{% endblock %}
+
+{% block content %}
+
+<section class="note-page">
+
+    <div class="note-header">
+        <span class="note-eyebrow">GOT SOMETHING TO SAY? COMME BACK, WE ARE WORKING ON IT.</span>
+        <h1>Let's talk - currently not implemented<span class="note-dot">.</span></h1>
+        <p>
+            Questions, ideas, suggestions, or just want to say hello?
+            We'd love to hear from you.
+        </p>
+    </div>
+
+    <div class="note-container">
+
+        <div class="note-info">
+            <h2>Get in touch.</h2>
+            <p>
+                Build Belgium is organised by teenagers, for teenagers.
+                Whether you're interested in participating, collaborating,
+                sponsoring, or simply learning more about the event,
+                don't hesitate to contact us.
+            </p>
+
+            <div class="note-info-bottom">
+                <span>BUILD BELGIUM</span>
+                <span>A HACKATHON BY TEENS FOR TEENS.</span>
+            </div>
+        </div>
+
+        <div class="note-form-container">
+            <h2>Send us a note</h2>
+            <p class="note-form-subtitle">
+                We'll get back to you as soon as possible.
+            </p>
+
+            <form method="POST" class="note-form">
+
+                <div class="note-field">
+                    <label for="name">Your name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="John Doe"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="note-field">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="john@example.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="note-field">
+                    <label for="subject">Subject</label>
+                    <input
+                        type="text"
+                        id="subject"
+                        name="subject"
+                        placeholder="What's this about?"
+                        required
+                    >
+                </div>
+
+                <div class="note-field">
+                    <label for="message">Your message</label>
+                    <textarea
+                        id="message"
+                        name="message"
+                        rows="6"
+                        placeholder="Write your message here..."
+                        required
+                    ></textarea>
+                </div>
+
+                <button type="submit" class="note-submit">
+                    Send message <span aria-hidden="true">→</span>
+                </button>
+
+                <p class="note-privacy">
+                    By submitting this form, you agree to our
+                    <a href="{{ url_for('privacy') }}">Privacy Policy</a>.
+                </p>
+
+            </form>
+        </div>
+
+    </div>
+
+</section>
+
+<style>
+.note-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 24px 110px;
+}
+
+.note-header {
+    max-width: 650px;
+    margin-bottom: 55px;
+}
+
+.note-eyebrow {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    margin-bottom: 18px;
+}
+
+.note-header h1 {
+    font-size: clamp(3.5rem, 8vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: -0.07em;
+    margin: 0 0 22px;
+}
+
+.note-dot {
+    color: #e77b43;
+}
+
+.note-header > p {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    max-width: 520px;
+    opacity: 0.75;
+}
+
+.note-container {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    border: 1.5px solid #252525;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fffaf0;
+}
+
+.note-info {
+    background: #e9a66f;
+    padding: 45px 35px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 580px;
+}
+
+.note-info h2 {
+    font-size: 2rem;
+    letter-spacing: -0.04em;
+    margin: 0 0 20px;
+}
+
+.note-info > p {
+    font-size: 1rem;
+    line-height: 1.8;
+    max-width: 330px;
+}
+
+.note-info-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+.note-form-container {
+    padding: 45px 40px;
+}
+
+.note-form-container h2 {
+    font-size: 1.8rem;
+    letter-spacing: -0.04em;
+    margin: 0 0 8px;
+}
+
+.note-form-subtitle {
+    opacity: 0.65;
+    margin-bottom: 32px;
+}
+
+.note-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.note-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.note-field label {
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.note-field input,
+.note-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 15px;
+    border: 1.5px solid #d5cbbd;
+    border-radius: 7px;
+    background: #fffdf8;
+    color: #252525;
+    font: inherit;
+    font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.note-field input:focus,
+.note-field textarea:focus {
+    outline: none;
+    border-color: #e77b43;
+    box-shadow: 0 0 0 3px rgba(231, 123, 67, 0.15);
+}
+
+.note-field textarea {
+    resize: vertical;
+    min-height: 140px;
+}
+
+.note-submit {
+    border: 1.5px solid #252525;
+    border-radius: 7px;
+    padding: 15px 20px;
+    background: #252525;
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.note-submit:hover {
+    background: #e77b43;
+    transform: translateY(-2px);
+}
+
+.note-submit span {
+    font-size: 1.3rem;
+}
+
+.note-privacy {
+    font-size: 0.78rem;
+    opacity: 0.7;
+    line-height: 1.6;
+    margin: -5px 0 0;
+}
+
+.note-privacy a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+@media (max-width: 750px) {
+    .note-page {
+        padding: 55px 18px 75px;
+    }
+
+    .note-container {
+        grid-template-columns: 1fr;
+    }
+
+    .note-info {
+        min-height: 260px;
+        padding: 30px 25px;
+    }
+
+    .note-form-container {
+        padding: 32px 24px;
+    }
+}
+</style>
+
+{% endblock %}
