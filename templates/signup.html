@@ -1,0 +1,236 @@
+
+{% extends "base.html" %}
+{% set page = "signup" %}
+
+{% block title %}Sign Up — Build Belgium{% endblock %}
+
+{% block content %}
+
+<section class="signup-hero section-wrap">
+    <div class="signup-hero-content">
+        <span class="eyebrow">BUILD BELGIUM / REGISTRATION</span>
+
+        <h1>
+            Ready to<br>
+            <span class="signup-highlight">build something?</span>
+        </h1>
+
+        <p class="page-lede">
+            Join us for a hackathon by teens, for teens.
+            Meet other makers, learn new skills, and turn
+            your ideas into something real.
+        </p>
+
+        <div class="signup-status">
+            <span class="status-dot"></span>
+            REGISTRATION NOT OPEN YET
+        </div>
+    </div>
+
+    <div class="signup-side-note">
+        <span class="section-index">01 / YOUR NEXT ADVENTURE</span>
+        <p>
+            No experience required.<br>
+            Just curiosity and a willingness to build.
+        </p>
+    </div>
+</section>
+
+
+<section class="signup-section section-wrap">
+
+    <div class="signup-intro">
+        <span class="eyebrow">02 / GET INVOLVED</span>
+        <h2>Save your spot.</h2>
+        <p>
+            Registration is currently closed while we prepare
+            the event. You can already preview the registration
+            form below.
+        </p>
+    </div>
+
+    <div class="signup-card">
+
+        <div class="signup-card-header">
+            <div>
+                <span class="eyebrow">PARTICIPANT REGISTRATION</span>
+                <h3>Let's get to know you.</h3>
+            </div>
+
+            <span class="signup-closed-tag">CLOSED</span>
+        </div>
+
+        <div class="signup-notice">
+            <strong>Registration isn't open just yet!</strong>
+            <p>
+                We're still putting the finishing touches on
+                Build Belgium. Check back soon for registration
+                announcements.
+            </p>
+        </div>
+
+        <form class="signup-form">
+
+            <fieldset disabled>
+
+                <div class="signup-field">
+                    <label for="fullname">Full name *</label>
+                    <input
+                        type="text"
+                        id="fullname"
+                        name="fullname"
+                        placeholder="Your first and last name"
+                        required
+                    >
+                </div>
+
+                <div class="signup-grid">
+
+                    <div class="signup-field">
+                        <label for="email">Email address *</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            required
+                        >
+                    </div>
+
+                    <div class="signup-field">
+                        <label for="age">Age *</label>
+                        <input
+                            type="number"
+                            id="age"
+                            name="age"
+                            min="13"
+                            max="18"
+                            placeholder="Your age"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <div class="signup-field">
+                    <label for="school">School</label>
+                    <input
+                        type="text"
+                        id="school"
+                        name="school"
+                        placeholder="Where do you study?"
+                    >
+                </div>
+
+                <div class="signup-field">
+                    <label for="experience">
+                        What are you interested in?
+                    </label>
+
+                    <select id="experience" name="experience">
+                        <option value="" selected>
+                            Choose your main interest
+                        </option>
+                        <option value="programming">Programming</option>
+                        <option value="hardware">Hardware & electronics</option>
+                        <option value="design">Design & creativity</option>
+                        <option value="games">Game development</option>
+                        <option value="other">Something else</option>
+                    </select>
+                </div>
+
+                <div class="signup-divider">
+                    <span class="eyebrow">TEAM PREFERENCES</span>
+                    <p>
+                        We'll be organising teams ourselves,
+                        but we'd love to know who you'd like
+                        to work with!
+                    </p>
+                </div>
+
+                <div class="signup-field">
+                    <label for="attending_friends">
+                        Do you know anyone else attending?
+                    </label>
+
+                    <textarea
+                        id="attending_friends"
+                        name="attending_friends"
+                        rows="3"
+                        placeholder="Names of people you know (optional)..."
+                    ></textarea>
+
+                    <small>
+                        Let us know if you already know someone
+                        who is planning to attend.
+                    </small>
+                </div>
+
+                <div class="signup-field">
+                    <label for="team_preferences">
+                        Is there anyone you'd particularly like
+                        to be teamed up with?
+                    </label>
+
+                    <textarea
+                        id="team_preferences"
+                        name="team_preferences"
+                        rows="3"
+                        placeholder="Names of people you'd like to work with..."
+                    ></textarea>
+
+                    <small>
+                        This is entirely optional. We'll do our
+                        best to consider your preferences when
+                        creating teams, but we can't guarantee
+                        specific team assignments.
+                    </small>
+                </div>
+
+                <div class="signup-divider">
+                    <span class="eyebrow">ALMOST THERE</span>
+                </div>
+
+                <div class="signup-field">
+                    <label for="comments">
+                        Anything else we should know?
+                    </label>
+
+                    <textarea
+                        id="comments"
+                        name="comments"
+                        rows="4"
+                        placeholder="Optional comments..."
+                    ></textarea>
+                </div>
+
+                <button type="submit" class="button" disabled>
+                    Registration unavailable
+                </button>
+
+            </fieldset>
+
+        </form>
+
+        <p class="signup-required-note">
+            * Required fields when registration opens.
+        </p>
+
+    </div>
+</section>
+
+
+<section class="signup-bottom section-wrap">
+    <span class="eyebrow">03 / STAY IN THE LOOP</span>
+    <h2>Good things take time.</h2>
+    <p>
+        Follow our announcements to find out when registration
+        opens. We can't wait to see what you'll build.
+    </p>
+
+    <a href="{{ url_for('contact') }}" class="button button-secondary">
+        GET IN TOUCH →
+    </a>
+</section>
+
+{% endblock %}

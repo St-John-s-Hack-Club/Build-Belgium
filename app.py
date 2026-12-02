@@ -46,6 +46,10 @@ def note():
     flash("Message sent. We will try to get back to you in two business days.", "message")
     return redirect(url_for('note'))
     
+@app.route("/signup")
+def signup():
+    return render_template("signup.html", page="signup")
+
 
 @app.errorhandler(404)
 def page_not_found(error):
