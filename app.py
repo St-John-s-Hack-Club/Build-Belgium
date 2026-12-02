@@ -1,14 +1,12 @@
 from flask import Flask, render_template, send_from_directory, request, url_for, redirect, flash
 from dotenv import load_dotenv
+import email_sender
 import os
-import utils
-import sqlite3
+
 
 app = Flask(__name__, static_folder="static")
 load_dotenv(".env")
-
-con = sqlite3.connect("database/notes.db")
-cur = con.cursor()
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 
 @app.route("/")
 def index():
@@ -44,7 +42,7 @@ def note():
     email = request.form.get("email")
     subject = request.form.get("subject")
     message = request.form.get("message")
-    utils.add_entry(uname, email, subject,message)
+    email_sender.send_new_message(uname, email, subject, message)
     flash("Message sent. We will try to get back to you in two business days.", "message")
     return redirect(url_for('note'))
     
