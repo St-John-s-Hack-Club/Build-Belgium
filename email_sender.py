@@ -243,4 +243,27 @@ Message:
 
         smtp.login(SMTP_EMAIL, PASSWORD)
         smtp.send_message(msg)
+
+def send_gen_email(recipient, subject, html_msg):
+    recipient = escape(recipient)
+    subject = escape(subject)
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = EMAIL
+    msg["To"] = recipient
+
+    msg.add_alternative(html_msg, subtype="html")
+    print("SMTP server:", SMTP_SERVER)
+    print("SMTP port:", SMTP_PORT)
+    print("SMTP login loaded:", bool(SMTP_EMAIL))
+    print("SMTP password loaded:", bool(PASSWORD))
+    
+    with smtplib.SMTP(SMTP_SERVER, int(SMTP_PORT)) as smtp:
+        smtp.ehlo()
+        smtp.starttls()
+        smtp.ehlo()
+
+        smtp.login(SMTP_EMAIL, PASSWORD)
+        smtp.send_message(msg)
+
     

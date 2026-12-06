@@ -1,12 +1,20 @@
-from flask import Flask, render_template, send_from_directory, request, url_for, redirect, flash
+from flask import Flask, render_template, send_from_directory, request, url_for, redirect, flash, abort, session
 from dotenv import load_dotenv
 import email_sender
 import os
+from datetime import timedelta
+import hmac
 
 
 app = Flask(__name__, static_folder="static")
 load_dotenv(".env")
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    PERMANENT_SESSION_LIFETIME=timedelta(hours=2)
+)
 
 @app.route("/")
 def index():
@@ -50,10 +58,114 @@ def note():
 def signup():
     return render_template("signup.html", page="signup")
 
+@app.route("/access", methods=["GET", "POST"])
+def access():
+
+    if request.method == "POST":
+
+        code = request.form.get("access_code", "")
+
+        correct_code = os.environ["MAIL_ACCESS_CODE"]
+
+        if hmac.compare_digest(code, correct_code):
+
+            session.clear()
+            session["mail_authorized"] = True
+            session.permanent = True
+
+            return redirect(url_for("sender"))
+
+        return render_template(
+            "access.html",
+            error="Invalid access code."
+        )
+
+    return render_template("access.html")
+        
+
+
+
+@app.route("/mail-sending", methods=["POST", "GET"])
+def sender():
+    if not session.get("mail_authorized"):
+        abort(401)
+    if request.method == "GET":
+        return render_template("mail-sending.html", page="sender")
+
+    email = request.form.get("recipient")
+    subject = request.form.get("subject")
+    html_message = request.form.get("html_content")
+    email_sender.send_gen_email(email, subject, html_message)
+    return redirect(url_for("sender"))
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("index"))
+@app.route("/teapot")
+def teapotnorm():
+    return render_template("418.html", page="418"), 418
+@app.errorhandler(400)
+def bad_request(error):
+    return render_template("error.html", error_code=400), 400
+
+@app.errorhandler(401)
+def unauthorized(error):
+    return render_template("error.html", error_code=401), 401
+
+@app.errorhandler(403)
+def forbidden(error):
+    return render_template("error.html", error_code=403), 403
 
 @app.errorhandler(404)
-def page_not_found(error):
-    return render_template("404.html", page="404"), 404
+def not_found(error):
+    return render_template("error.html", error_code=404), 404
+
+@app.errorhandler(405)
+def method_not_allowed(error):
+    return render_template("error.html", error_code=405), 405
+
+@app.errorhandler(408)
+def request_timeout(error):
+    return render_template("error.html", error_code=408), 408
+
+@app.errorhandler(413)
+def too_large(error):
+    return render_template("error.html", error_code=413), 413
+
+@app.errorhandler(418)
+def teapot(error):
+    return render_template("418.html", page="418"), 418
+
+@app.errorhandler(429)
+def too_many_requests(error):
+    return render_template("error.html", error_code=429), 429
+
+@app.errorhandler(500)
+def internal_error(error):
+    return render_template("error.html", error_code=500), 500
+
+@app.errorhandler(502)
+def bad_gateway(error):
+    return render_template("error.html", error_code=502), 502
+
+@app.errorhandler(503)
+def unavailable(error):
+    return render_template("error.html", error_code=503), 503
+
+@app.errorhandler(504)
+def gateway_timeout(error):
+    return render_template("error.html", error_code=504), 504
+
+@app.route("/test-error/<int:code>")
+def test_error(code):
+    allowed = [400, 401, 403, 404, 405, 408,
+               413, 418, 429, 500, 502, 503, 504]
+
+    if code not in allowed:
+        abort(404)
+
+    abort(code)
 
 if __name__ == "__main__":
     app.run(debug=True)

@@ -1,0 +1,130 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ error_code }} — Build Belgium{% endblock %}
+
+{% block content %}
+
+{% set errors = {
+    400: {
+        "eyebrow": "ERROR / 400",
+        "heading": "BAD<br>REQUEST.",
+        "description": "Something about that request wasn't quite right.",
+        "fun": "We received your request. We just don't speak that language.",
+        "button": "TRY AGAIN"
+    },
+    401: {
+        "eyebrow": "ERROR / 401",
+        "heading": "WHO<br>ARE<br>YOU?",
+        "description": "You need to authenticate yourself before accessing this page.",
+        "fun": "Nice try, secret agent. Credentials, please.",
+        "button": "BACK HOME"
+    },
+    403: {
+        "eyebrow": "ERROR / 403",
+        "heading": "ACCESS<br><span class='outline-text'>DENIED.</span>",
+        "description": "You don't have permission to access this resource.",
+        "fun": "This page is VIP-only. And your name isn't on the list.",
+        "button": "BACK HOME"
+    },
+    404: {
+        "eyebrow": "ERROR / 404",
+        "heading": "WELL,<br>THAT'S<br><span class='outline-text'>A BUG.</span>",
+        "description": "This page doesn't exist. Maybe it hasn't been built yet.",
+        "fun": "We've searched everywhere. Even behind the server. Nothing.",
+        "button": "BACK HOME"
+    },
+    405: {
+        "eyebrow": "ERROR / 405",
+        "heading": "WRONG<br>WAY<br><span class='outline-text'>AROUND.</span>",
+        "description": "This request method isn't allowed here.",
+        "fun": "You can't POST a GET and expect magic. Well, sometimes you can.",
+        "button": "BACK HOME"
+    },
+    408: {
+        "eyebrow": "ERROR / 408",
+        "heading": "ARE<br>WE STILL<br><span class='outline-text'>THERE?</span>",
+        "description": "The server waited, but your request took too long.",
+        "fun": "We waited. We made coffee. We waited some more. Nothing.",
+        "button": "TRY AGAIN"
+    },
+    413: {
+        "eyebrow": "ERROR / 413",
+        "heading": "THAT'S<br>A LOT<br><span class='outline-text'>OF DATA.</span>",
+        "description": "The file or request you're sending is too large.",
+        "fun": "We love ambitious projects, but maybe not a 47 GB upload.",
+        "button": "BACK HOME"
+    },
+    418: {
+        "eyebrow": "ERROR / 418",
+        "heading": "I'M A<br><span class='outline-text'>TEAPOT.</span>",
+        "description": "The server refuses to brew coffee because it is, technically, a teapot.",
+        "fun": "Don't ask. It's an internet thing.",
+        "button": "BACK HOME"
+    },
+    429: {
+        "eyebrow": "ERROR / 429",
+        "heading": "SLOW<br>DOWN,<br><span class='outline-text'>SPEEDY.</span>",
+        "description": "You've sent too many requests in a short amount of time.",
+        "fun": "We admire the enthusiasm. The server needs a little breathing room.",
+        "button": "BACK HOME"
+    },
+    500: {
+        "eyebrow": "ERROR / 500",
+        "heading": "WELL,<br>THAT'S<br><span class='outline-text'>AWKWARD.</span>",
+        "description": "Something went wrong on our server.",
+        "fun": "It's not you. It's us. Our code is having an existential crisis.",
+        "button": "BACK HOME"
+    },
+    502: {
+        "eyebrow": "ERROR / 502",
+        "heading": "BAD<br><span class='outline-text'>GATEWAY.</span>",
+        "description": "Our server received an invalid response from another server.",
+        "fun": "Two servers walked into a bar. Neither understood the other.",
+        "button": "TRY AGAIN"
+    },
+    503: {
+        "eyebrow": "ERROR / 503",
+        "heading": "BE<br>RIGHT<br><span class='outline-text'>BACK.</span>",
+        "description": "Our servers are temporarily unavailable.",
+        "fun": "We're probably fixing something. Or someone unplugged something.",
+        "button": "TRY AGAIN"
+    },
+    504: {
+        "eyebrow": "ERROR / 504",
+        "heading": "TIME<br>IS<br><span class='outline-text'>UP.</span>",
+        "description": "Another server took too long to respond.",
+        "fun": "We asked the server a question. It's still thinking about it.",
+        "button": "TRY AGAIN"
+    }
+} %}
+
+{% set error = errors.get(error_code, {
+    "eyebrow": "ERROR / UNKNOWN",
+    "heading": "SOMETHING<br>WENT<br><span class='outline-text'>WRONG.</span>",
+    "description": "An unexpected error occurred.",
+    "fun": "Well, this wasn't part of the plan. Definitely not a feature.",
+    "button": "BACK HOME"
+}) %}
+
+<section class="page-hero section-wrap compact-hero">
+    <div class="eyebrow">{{ error.eyebrow }}</div>
+
+    <h1>
+        {{ error.heading | safe }}
+    </h1>
+
+    <p class="page-lede">
+        {{ error.description }}
+    </p>
+
+    <p class="page-lede">
+        <em>{{ error.fun }}</em>
+    </p>
+
+    <a class="button button-dark" href="{{ url_for('index') }}">
+        {{ error.button }} ↗
+    </a>
+</section>
+
+{% endblock %}

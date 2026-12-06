@@ -1,0 +1,1185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mail Portal | Build Belgium</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- GrapesJS: visual email editor -->
+    <link rel="stylesheet" href="https://unpkg.com/grapesjs@0.22.13/dist/css/grapes.min.css">
+    <script src="https://unpkg.com/grapesjs@0.22.13"></script>
+    <script src="https://unpkg.com/grapesjs-preset-newsletter@1.0.2"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #080d18;
+            color: #f1f5f9;
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+            padding: 35px 20px;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .wrapper {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        /* HEADER */
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            color: #60a5fa;
+            font: 13px 'DM Mono', monospace;
+            letter-spacing: 2px;
+        }
+
+        .status {
+            color: #4ade80;
+            background: #142b27;
+            border: 1px solid #24533f;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font: 11px 'DM Mono', monospace;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading small {
+            color: #60a5fa;
+            font: 12px 'DM Mono', monospace;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: clamp(30px, 5vw, 42px);
+            margin-top: 10px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        /* CARDS */
+
+        .card {
+            background: #111827;
+            border: 1px solid #263449;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        /* INPUTS */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            background: #080d18;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            padding: 12px;
+            color: #f1f5f9;
+            font-size: 13px;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #60a5fa;
+        }
+
+        /* TOOLBAR */
+
+        .editor-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            background: #080d18;
+            border: 1px solid #263449;
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        .tab {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 5px;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .tab.active {
+            background: #1e3a5f;
+            color: #93c5fd;
+        }
+
+        .tools {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 9px 13px;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            background: #1e293b;
+            color: #cbd5e1;
+            font-size: 12px;
+            transition: .2s;
+        }
+
+        .btn:hover {
+            background: #334155;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        /* EDITOR */
+
+        #visual-editor {
+            display: none;
+            height: 650px;
+            background: white;
+            border-radius: 7px;
+            overflow: hidden;
+        }
+
+        #code-editor {
+            display: none;
+            width: 100%;
+            height: 650px;
+            background: #080d18;
+            color: #93c5fd;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            padding: 18px;
+            font: 13px/1.7 'DM Mono', monospace;
+            resize: vertical;
+            tab-size: 4;
+        }
+
+        .editor-hint {
+            color: #64748b;
+            font-size: 11px;
+            margin-top: 12px;
+        }
+
+        /* GrapeJS overrides */
+
+        .gjs-one-bg {
+            background-color: #111827;
+        }
+
+        .gjs-two-color {
+            color: #cbd5e1;
+        }
+
+        .gjs-three-bg {
+            background-color: #1e3a5f;
+        }
+
+        .gjs-four-color,
+        .gjs-four-color-h:hover {
+            color: #60a5fa;
+        }
+
+        /* MESSAGES */
+
+        .message {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        .success {
+            background: #142b27;
+            color: #4ade80;
+        }
+
+        .error {
+            background: #351c23;
+            color: #f87171;
+        }
+
+        /* FOOTER */
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .send-button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            padding: 14px 25px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .send-button:hover {
+            background: #2563eb;
+        }
+
+        .hint {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 35px;
+            color: #475569;
+            font: 11px 'DM Mono', monospace;
+        }
+
+        /* PREVIEW MODAL */
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.85);
+            z-index: 1000;
+            padding: 25px;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 850px;
+            height: 90%;
+            margin: auto;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            background: #111827;
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header span {
+            color: white;
+            font-size: 13px;
+        }
+
+        .modal iframe {
+            width: 100%;
+            flex: 1;
+            border: none;
+            background: white;
+        }
+
+        @media(max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 17px;
+            }
+
+            .editor-toolbar {
+                align-items: stretch;
+            }
+
+            #visual-editor,
+            #code-editor {
+                height: 550px;
+            }
+
+            header {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <header>
+        <div class="logo">BUILD BELGIUM / INTERNAL</div>
+        <div class="status">● AUTHORIZED SESSION</div>
+    </header>
+
+    <section class="heading">
+        <small>COMMUNICATIONS / HTML COMPOSER</small>
+        <h1>Mail portal.</h1>
+        <p class="subtitle">
+            Create, edit and send HTML emails on behalf of Build Belgium.
+        </p>
+    </section>
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form id="email-form"
+          action="{{ url_for('sender') }}"
+          method="POST">
+
+        <!-- EMAIL DETAILS -->
+
+        <section class="card">
+
+            <h2 class="card-title">01 / Email details</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="recipient">RECIPIENT</label>
+                    <input
+                        type="email"
+                        id="recipient"
+                        name="recipient"
+                        placeholder="recipient@example.com"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="subject">SUBJECT</label>
+                    <input
+                        type="text"
+                        id="subject"
+                        name="subject"
+                        placeholder="Email subject"
+                        required>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- TEMPLATE MANAGER -->
+
+        <section class="card">
+
+            <h2 class="card-title">02 / Template manager</h2>
+
+            <div class="form-grid">
+                
+
+                <div class="form-group">
+                    <label for="template-select">PRELOADED TEMPLATES</label>
+
+                    <select id="template-select">
+                        <option value="venue">Contacting venue</option>
+                        <option value="sponsorships">Contacting sponsors</option>
+                        <option value="participant">Contact a participant</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="language-select">EMAIL LANGUAGE</label>
+
+                    <select id="language-select" name="email_language">
+                        <option value="en">English</option>
+                        <option value="fr">Français</option>
+                        <option value="nl">Nederlands</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="template-upload">IMPORT HTML FILE</label>
+
+                    <input
+                        type="file"
+                        id="template-upload"
+                        accept=".html,.htm,text/html">
+                </div>
+
+            </div>
+
+            <div class="tools">
+                <button type="button" class="btn"
+                        id="save-template">
+                    Download current HTML
+                </button>
+
+                <button type="button" class="btn"
+                        id="reset-template">
+                    Reset editor
+                </button>
+            </div>
+
+        </section>
+
+        <!-- EMAIL EDITOR -->
+
+        <section class="card">
+
+            <h2 class="card-title">03 / Email content</h2>
+
+            <div class="editor-toolbar">
+
+                <div class="tabs">
+
+                    <button type="button"
+                            class="tab active"
+                            id="visual-tab">
+                        Visual editor
+                    </button>
+
+                    <button type="button"
+                            class="tab"
+                            id="code-tab">
+                        HTML source
+                    </button>
+
+                </div>
+
+                <div class="tools">
+
+                    <button type="button"
+                            class="btn"
+                            id="preview-button">
+                        Preview ↗
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Visual editor -->
+
+            <div id="visual-editor"></div>
+
+            <!-- Raw HTML editor -->
+
+            <textarea
+                id="code-editor"
+                spellcheck="false"
+                placeholder="Paste or write your HTML here..."></textarea>
+
+            <p class="editor-hint">
+                VISUAL: Drag, drop and edit elements.
+                HTML: Write or paste complete HTML documents.
+            </p>
+
+            <!-- Hidden field sent to Flask -->
+
+            <input
+                type="hidden"
+                name="html_content"
+                id="html-content">
+
+        </section>
+
+        <!-- SEND -->
+
+        <section class="card">
+
+            <div class="actions">
+
+                <div>
+                    <h2 class="card-title" style="margin-bottom:5px">
+                        04 / Send email
+                    </h2>
+
+                    <p class="hint">
+                        Check your recipient and preview before sending.
+                    </p>
+                </div>
+
+                <button type="submit" class="send-button">
+                    Send HTML email →
+                </button>
+
+            </div>
+
+        </section>
+
+    </form>
+
+    <footer>
+        BUILD BELGIUM © 2026 · INTERNAL COMMUNICATIONS
+    </footer>
+
+</div>
+
+<!-- PREVIEW MODAL -->
+
+<div class="modal" id="preview-modal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <span>Email preview</span>
+
+            <button type="button"
+                    class="btn"
+                    id="close-preview">
+                Close ✕
+            </button>
+        </div>
+
+        <iframe
+            id="preview-frame"
+            sandbox="">
+        </iframe>
+
+    </div>
+
+</div>
+
+<script>
+
+
+// =============================================
+// 1. PRELOADED MULTILINGUAL TEMPLATES
+// =============================================
+
+const templateTranslations = {
+    en: {
+        venue: {
+            title: "Venue enquiry",
+            greeting: "Hello,",
+            message: "[Write your message here]",
+            closing: "Kind regards,",
+            team: "Build Belgium Organising Team",
+            tagline: "A hackathon by teens, for teens.",
+            website: "Website"
+        },
+        sponsorships: {
+            title: "Partnership opportunity",
+            greeting: "Hello,",
+            message: "[Write your message here]",
+            closing: "Kind regards,",
+            team: "Build Belgium Organising Team",
+            tagline: "A hackathon by teens, for teens.",
+            website: "Website"
+        },
+        participant: {
+            title: "A message from our team",
+            greeting: "Hello,",
+            message: "[Write your message here]",
+            closing: "Best regards,",
+            team: "Build Belgium Organising Team",
+            tagline: "A hackathon by teens, for teens.",
+            website: "Website"
+        }
+    },
+
+    fr: {
+        venue: {
+            title: "Demande concernant un lieu",
+            greeting: "Bonjour,",
+            message: "[Écrivez votre message ici]",
+            closing: "Bien cordialement,",
+            team: "L'équipe organisatrice de Build Belgium",
+            tagline: "Un hackathon organisé par des jeunes, pour des jeunes.",
+            website: "Site web"
+        },
+        sponsorships: {
+            title: "Proposition de partenariat",
+            greeting: "Bonjour,",
+            message: "[Écrivez votre message ici]",
+            closing: "Bien cordialement,",
+            team: "L'équipe organisatrice de Build Belgium",
+            tagline: "Un hackathon organisé par des jeunes, pour des jeunes.",
+            website: "Site web"
+        },
+        participant: {
+            title: "Un message de notre équipe",
+            greeting: "Bonjour,",
+            message: "[Écrivez votre message ici]",
+            closing: "Bien à vous,",
+            team: "L'équipe organisatrice de Build Belgium",
+            tagline: "Un hackathon organisé par des jeunes, pour des jeunes.",
+            website: "Site web"
+        }
+    },
+
+    nl: {
+        venue: {
+            title: "Vraag over een locatie",
+            greeting: "Hallo,",
+            message: "[Schrijf hier uw bericht]",
+            closing: "Met vriendelijke groeten,",
+            team: "Het organisatieteam van Build Belgium",
+            tagline: "Een hackathon door jongeren, voor jongeren.",
+            website: "Website"
+        },
+        sponsorships: {
+            title: "Voorstel tot samenwerking",
+            greeting: "Hallo,",
+            message: "[Schrijf hier uw bericht]",
+            closing: "Met vriendelijke groeten,",
+            team: "Het organisatieteam van Build Belgium",
+            tagline: "Een hackathon door jongeren, voor jongeren.",
+            website: "Website"
+        },
+        participant: {
+            title: "Een bericht van ons team",
+            greeting: "Hallo,",
+            message: "[Schrijf hier uw bericht]",
+            closing: "Met vriendelijke groeten,",
+            team: "Het organisatieteam van Build Belgium",
+            tagline: "Een hackathon door jongeren, voor jongeren.",
+            website: "Website"
+        }
+    }
+};
+
+const templateSelect = document.getElementById("template-select");
+const languageSelect = document.getElementById("language-select");
+
+function buildTemplate(type, language) {
+
+    // Blank template
+    if (type === "blank") {
+        return `<!DOCTYPE html>
+<html lang="${language}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Build Belgium</title>
+</head>
+<body style="margin:0;padding:24px;background:#f3f4f6;font-family:Arial,sans-serif;color:#20212a;">
+
+<div style="max-width:600px;margin:auto;background:#ffffff;border-radius:12px;overflow:hidden;">
+
+    <div style="background:#171923;padding:28px 32px;color:white;">
+        <p style="margin:0;color:#a5b4fc;font-size:12px;letter-spacing:2px;">
+            BUILD BELGIUM
+        </p>
+    </div>
+
+    <div style="padding:32px;line-height:1.7;font-size:15px;">
+        <p>[Write your message here]</p>
+    </div>
+
+    <div style="background:#f3f4f6;padding:24px 32px;font-size:12px;color:#666;">
+        <strong style="color:#20212a;font-size:14px;">Build Belgium</strong>
+
+        <p style="margin:6px 0;">A hackathon by teens, for teens.</p>
+
+        <p style="margin:6px 0;">
+            <a href="https://buildbelgium.com" style="color:#4f46e5;">Website</a>
+            &nbsp;·&nbsp;
+            <a href="https://www.instagram.com/buildbelgium/" style="color:#4f46e5;">Instagram</a>
+        </p>
+
+        <p style="margin:6px 0;">
+            <a href="mailto:contact@buildbelgium.com" style="color:#4f46e5;">
+                contact@buildbelgium.com
+            </a>
+        </p>
+    </div>
+
+</div>
+</body>
+</html>`;
+    }
+
+    const t = templateTranslations[language]?.[type];
+
+    if (!t) return "";
+
+    return `<!DOCTYPE html>
+<html lang="${language}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${t.title} — Build Belgium</title>
+</head>
+
+<body style="margin:0;padding:24px;background:#f3f4f6;font-family:Arial,sans-serif;color:#20212a;">
+
+<div style="max-width:600px;margin:auto;background:#ffffff;border-radius:12px;overflow:hidden;">
+
+    <!-- HEADER -->
+    <div style="background:#171923;padding:28px 32px;color:white;">
+
+        <p style="margin:0;color:#a5b4fc;font-size:12px;letter-spacing:2px;">
+            BUILD BELGIUM
+        </p>
+
+        <h1 style="margin:12px 0 0;font-size:25px;">
+            ${t.title}
+        </h1>
+
+    </div>
+
+    <!-- MESSAGE -->
+    <div style="padding:32px;line-height:1.7;font-size:15px;">
+
+        <p>${t.greeting}</p>
+
+        <!-- WRITE YOUR MESSAGE BELOW -->
+        <div style="min-height:180px;">
+            <p>${t.message}</p>
+        </div>
+        <!-- WRITE YOUR MESSAGE ABOVE -->
+
+        <p>${t.closing}</p>
+
+        <p style="margin-bottom:0;">
+            <strong>${t.team}</strong>
+        </p>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div style="background:#f3f4f6;padding:24px 32px;font-size:12px;color:#666;">
+
+        <strong style="color:#20212a;font-size:14px;">
+            Build Belgium
+        </strong>
+
+        <p style="margin:6px 0;">
+            ${t.tagline}
+        </p>
+
+        <p style="margin:6px 0;">
+
+            <a href="https://buildbelgium.com" style="color:#4f46e5;">
+                ${t.website}
+            </a>
+
+            &nbsp;·&nbsp;
+
+            <a href="https://www.instagram.com/buildbelgium/" style="color:#4f46e5;">
+                Instagram
+            </a>
+
+        </p>
+
+        <p style="margin:6px 0;">
+            <a href="mailto:contact@buildbelgium.com" style="color:#4f46e5;">
+                contact@buildbelgium.com
+            </a>
+        </p>
+
+    </div>
+
+</div>
+</body>
+</html>`;
+}
+
+function getSelectedTemplate() {
+    return buildTemplate(
+        templateSelect.value,
+        languageSelect.value
+    );
+}
+
+
+
+// =============================================
+// 2. INITIALIZE GRAPESJS
+// =============================================
+
+const editor = grapesjs.init({
+
+    container: '#visual-editor',
+
+    height: '650px',
+
+    width: 'auto',
+
+    storageManager: false,
+
+    plugins: ['gjs-preset-newsletter'],
+
+    pluginsOpts: {
+        'gjs-preset-newsletter': {
+            modalLabelImport: 'Paste your HTML',
+            modalLabelExport: 'HTML code'
+        }
+    },
+
+    canvas: {
+        styles: [
+            'https://fonts.googleapis.com/css2?family=Arial'
+        ]
+    }
+
+});
+
+
+// =============================================
+// 3. EDITOR ELEMENTS
+// =============================================
+
+const visualTab = document.getElementById('visual-tab');
+const codeTab = document.getElementById('code-tab');
+
+const visualEditor = document.getElementById('visual-editor');
+const codeEditor = document.getElementById('code-editor');
+
+let currentMode = 'visual';
+
+
+// Extract HTML and CSS from a complete document
+// or treat the input as an HTML fragment.
+
+function parseHTML(source) {
+
+    const doc = new DOMParser().parseFromString(
+        source,
+        'text/html'
+    );
+
+    const hasDocument = /<html[\s>]/i.test(source);
+
+    if (hasDocument) {
+
+        return {
+            html: doc.body.innerHTML,
+            css: Array.from(
+                doc.querySelectorAll('style')
+            ).map(style => style.textContent).join('\n')
+        };
+
+    }
+
+    return {
+        html: source,
+        css: ''
+    };
+
+}
+
+
+// Generate a complete HTML document from GrapesJS.
+
+function getVisualHTML() {
+
+    const html = editor.getHtml();
+    const css = editor.getCss();
+
+    return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+${css}
+</style>
+</head>
+<body>
+${html}
+</body>
+</html>`;
+
+}
+
+
+// =============================================
+// 4. SWITCH EDITING MODES
+// =============================================
+
+function switchMode(mode) {
+
+    if (mode === currentMode) return;
+
+    if (mode === 'code') {
+
+        codeEditor.value = getVisualHTML();
+
+        visualEditor.style.display = 'none';
+        codeEditor.style.display = 'block';
+
+        visualTab.classList.remove('active');
+        codeTab.classList.add('active');
+
+    } else {
+
+        const parsed = parseHTML(codeEditor.value);
+
+        editor.setComponents(parsed.html);
+        editor.setStyle(parsed.css);
+
+        codeEditor.style.display = 'none';
+        visualEditor.style.display = 'block';
+
+        codeTab.classList.remove('active');
+        visualTab.classList.add('active');
+
+        editor.refresh();
+
+    }
+
+    currentMode = mode;
+
+}
+
+visualTab.addEventListener('click', () => {
+    switchMode('visual');
+});
+
+codeTab.addEventListener('click', () => {
+    switchMode('code');
+});
+
+
+
+// =============================================
+// 5. LOAD TEMPLATES
+// =============================================
+
+function loadTemplate() {
+
+    const source = getSelectedTemplate();
+
+    if (!source) return;
+
+    codeEditor.value = source;
+
+    const parsed = parseHTML(source);
+
+    editor.setComponents(parsed.html);
+    editor.setStyle(parsed.css);
+
+    editor.refresh();
+}
+
+templateSelect.addEventListener("change", loadTemplate);
+languageSelect.addEventListener("change", loadTemplate);
+
+
+
+// =============================================
+// 6. IMPORT HTML FILES
+// =============================================
+
+document.getElementById('template-upload')
+    .addEventListener('change', event => {
+
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        if (file.size > 1024 * 1024) {
+            alert('File too large. Maximum size: 1 MB.');
+            event.target.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+
+            codeEditor.value = reader.result;
+
+            const parsed = parseHTML(reader.result);
+
+            editor.setComponents(parsed.html);
+            editor.setStyle(parsed.css);
+
+            document.getElementById('template-select').value = 'blank';
+
+            switchMode('visual');
+
+        };
+
+        reader.readAsText(file);
+
+    });
+
+
+// =============================================
+// 7. DOWNLOAD CURRENT HTML
+// =============================================
+
+document.getElementById('save-template')
+    .addEventListener('click', () => {
+
+        const html = currentMode === 'visual'
+            ? getVisualHTML()
+            : codeEditor.value;
+
+        const blob = new Blob(
+            [html],
+            { type: 'text/html' }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+
+        link.href = url;
+        link.download = 'build-belgium-email.html';
+
+        link.click();
+
+        URL.revokeObjectURL(url);
+
+    });
+
+
+// =============================================
+// 8. RESET
+// =============================================
+
+document.getElementById('reset-template')
+    .addEventListener('click', () => {
+
+        if (!confirm('Reset the email editor? Unsaved changes will be lost.')) {
+            return;
+        }
+
+        loadTemplate('blank');
+
+        document.getElementById('template-select').value = 'blank';
+
+        switchMode('visual');
+
+    });
+
+
+// =============================================
+// 9. PREVIEW
+// =============================================
+
+const modal = document.getElementById('preview-modal');
+const previewFrame = document.getElementById('preview-frame');
+
+document.getElementById('preview-button')
+    .addEventListener('click', () => {
+
+        const html = currentMode === 'visual'
+            ? getVisualHTML()
+            : codeEditor.value;
+
+        previewFrame.srcdoc = html;
+
+        modal.style.display = 'block';
+
+    });
+
+document.getElementById('close-preview')
+    .addEventListener('click', () => {
+
+        modal.style.display = 'none';
+        previewFrame.srcdoc = '';
+
+    });
+
+
+// =============================================
+// 10. PREPARE EMAIL FOR FLASK
+// =============================================
+
+document.getElementById('email-form')
+    .addEventListener('submit', event => {
+
+        const html = currentMode === 'visual'
+            ? getVisualHTML()
+            : codeEditor.value;
+
+        if (!html.trim()) {
+
+            event.preventDefault();
+
+            alert('Your email content is empty.');
+
+            return;
+
+        }
+
+        document.getElementById('html-content').value = html;
+
+    });
+
+
+// =============================================
+// 11. INITIALIZE BLANK TEMPLATE
+// =============================================
+
+loadTemplate('blank');
+
+</script>
+
+</body>
+</html>
