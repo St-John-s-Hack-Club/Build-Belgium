@@ -102,6 +102,8 @@ def sender():
 def logout():
     session.clear()
     return redirect(url_for("index"))
+
+
 @app.route("/teapot")
 def teapotnorm():
     return render_template("418.html", page="418"), 418

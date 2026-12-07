@@ -1,8 +1,3 @@
-#Code under a source-available license. See more info in LICENSE
-#Author: Merlin Van Cranem 
-#Contact: vancranemmerlin@gmail.com
-#https://github.com/Lenchanteu
-#Last modifications: 04/09/2026 by Merlin Van Cranem
 #------------IMPORTS------------
 import smtplib
 import os
