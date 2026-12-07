@@ -157,7 +157,7 @@ def unavailable(error):
 def gateway_timeout(error):
     return render_template("error.html", error_code=504), 504
 
-@app.route("/test-error/<int:code>")
+"""@app.route("/test-error/<int:code>")
 def test_error(code):
     allowed = [400, 401, 403, 404, 405, 408,
                413, 418, 429, 500, 502, 503, 504]
@@ -165,7 +165,8 @@ def test_error(code):
     if code not in allowed:
         abort(404)
 
-    abort(code)
+    abort(code)"""
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    debug = os.getenv("DEBUG", False)
+    app.run(debug=debug)
