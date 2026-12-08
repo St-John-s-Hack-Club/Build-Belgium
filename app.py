@@ -13,9 +13,9 @@ app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SECURE=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    PERMANENT_SESSION_LIFETIME=timedelta(hours=2)
+    PERMANENT_SESSION_LIFETIME=timedelta(hours=2),
+    RECAPTCHA_SECRET_KEY = os.getenv("SECRET_KEY_CAP")
 )
-RECAPTCHA_SECRET_KEY = os.getenv("SECRET_KEY_CAP")
 @app.route("/")
 def index():
     return render_template("index.html", page="home")
