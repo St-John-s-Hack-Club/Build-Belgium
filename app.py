@@ -15,7 +15,7 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     PERMANENT_SESSION_LIFETIME=timedelta(hours=2)
 )
-SECRET_KEY_CAP = os.getenv("SECRET_KEY_CAP")
+RECAPTCHA_SECRET_KEY = os.getenv("SECRET_KEY_CAP")
 @app.route("/")
 def index():
     return render_template("index.html", page="home")
