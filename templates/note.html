@@ -33,77 +33,70 @@
                 <span>A HACKATHON BY TEENS FOR TEENS.</span>
             </div>
         </div>
-
         <div class="note-form-container">
             <h2>Send us a note</h2>
             <p class="note-form-subtitle">
                 We'll get back to you as soon as possible.
             </p>
 
-            <form method="POST" class="note-form">
+            
+<form method="POST" class="note-form" id="note-form">
 
-                <div class="note-field">
-                    <label for="name">Your name</label>
-                    <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        placeholder="John Doe"
-                        autocomplete="name"
-                        required
-                    >
-                </div>
+    <div class="note-field">
+        <label for="name">Your name</label>
+        <input type="text" id="name" name="name"
+               placeholder="John Doe"
+               autocomplete="name" required>
+    </div>
 
-                <div class="note-field">
-                    <label for="email">Email address</label>
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        placeholder="john@example.com"
-                        autocomplete="email"
-                        required
-                    >
-                </div>
+    <div class="note-field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email"
+               placeholder="john@example.com"
+               autocomplete="email" required>
+    </div>
 
-                <div class="note-field">
-                    <label for="subject">Subject</label>
-                    <input
-                        type="text"
-                        id="subject"
-                        name="subject"
-                        placeholder="What's this about?"
-                        required
-                    >
-                </div>
+    <div class="note-field">
+        <label for="subject">Subject</label>
+        <input type="text" id="subject" name="subject"
+               placeholder="What's this about?" required>
+    </div>
 
-                <div class="note-field">
-                    <label for="message">Your message</label>
-                    <textarea
-                        id="message"
-                        name="message"
-                        rows="6"
-                        placeholder="Write your message here..."
-                        required
-                    ></textarea>
-                </div>
+    <div class="note-field">
+        <label for="message">Your message</label>
+        <textarea id="message" name="message"
+                  rows="6"
+                  placeholder="Write your message here..."
+                  required></textarea>
+    </div>
 
-                <button type="submit" class="note-submit">
-                    Send message <span aria-hidden="true">→</span>
-                </button>
+    <div class="g-recaptcha"
+         data-sitekey="6LdCxUIuAAAAAMmBuQQzClClhttPqcW0VG3sA3-X">
+    </div>
 
-                <p class="note-privacy">
-                    By submitting this form, you agree to our
-                    <a href="{{ url_for('privacy') }}">Privacy Policy</a>.
-                </p>
+    <button type="submit" class="note-submit">
+        Send message <span aria-hidden="true">→</span>
+    </button>
 
-            </form>
+    <p class="note-privacy">
+        By submitting this form, you agree to our
+        <a href="{{ url_for('privacy') }}">Privacy Policy</a>.
+    </p>
+
+</form>
+
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
         </div>
 
     </div>
 
 </section>
-
+<script>
+   function onSubmit(token) {
+     document.getElementById("note-form").submit();
+   } // Use `requestSubmit()` for extra features like browser input validation.
+</script>
 <style>
 .note-page {
     max-width: 1100px;

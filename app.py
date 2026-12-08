@@ -4,7 +4,7 @@ import email_sender
 import os
 from datetime import timedelta
 import hmac
-
+import requests
 
 app = Flask(__name__, static_folder="static")
 load_dotenv(".env")
@@ -15,7 +15,7 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     PERMANENT_SESSION_LIFETIME=timedelta(hours=2)
 )
-
+SECRET_KEY_CAP = os.getenv("SECRET_KEY_CAP")
 @app.route("/")
 def index():
     return render_template("index.html", page="home")
@@ -50,6 +50,35 @@ def note():
     email = request.form.get("email")
     subject = request.form.get("subject")
     message = request.form.get("message")
+    captcha_response = request.form.get(
+            "g-recaptcha-response"
+        )
+
+    if not captcha_response:
+        return render_template(
+            "note.html",
+            error="CAPTCHA_REQUIRED"
+        ), 400
+
+    verification = requests.post(
+        "https://www.google.com/recaptcha/api/siteverify",
+        data={
+           "secret": app.config["RECAPTCHA_SECRET_KEY"],
+            "response": captcha_response
+        },
+        timeout=10
+    )
+
+    result = verification.json()
+
+    if not result.get("success"):
+       return render_template(
+            "contact.html",
+            error="CAPTCHA_INVALID"
+        ), 400
+
+        # CAPTCHA verified!
+        # Continue with your email sending logic here.
     email_sender.send_new_message(uname, email, subject, message)
     flash("Message sent. We will try to get back to you in two business days.", "message")
     return redirect(url_for('note'))
@@ -97,6 +126,7 @@ def sender():
     html_message = request.form.get("html_content")
     email_sender.send_gen_email(email, subject, html_message)
     return redirect(url_for("sender"))
+    abort(400)
 
 @app.route("/logout")
 def logout():
