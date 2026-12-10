@@ -87,7 +87,44 @@ def note():
 def signup():
     if request.method == "GET":
         return render_template("signup.html", page="signup")
-    abort(501)
+    name = request.form.get("fullname")
+    email = request.form.get("email")
+    age = request.form.get("age")
+    school = request.form.get("school")
+    experience = request.form.get("experience")
+    friends = request.form.get("attending_friends")
+    team = request.form.get("team_preferences")
+    comments = request.form.get("comments")
+    captcha_response = request.form.get(
+                "g-recaptcha-response"
+            )
+    
+    if not captcha_response:
+        return render_template(
+                "register.html",
+                error="CAPTCHA_REQUIRED"
+            ), 400
+    
+    verification = requests.post(
+            "https://www.google.com/recaptcha/api/siteverify",
+            data={
+               "secret": app.config["RECAPTCHA_SECRET_KEY"],
+                "response": captcha_response
+            },
+            timeout=10
+        )
+    
+    result = verification.json()
+    
+    if not result.get("success"):
+        return render_template(
+                "index.html",
+                error="CAPTCHA_INVALID"
+            ), 400
+
+    email_sender.send_registration_email(name, email, age, school, experience, friends, team, comments)
+    flash("Registration succesfull, we will send you a message confirming it in the next two days.")
+    return redirect(url_for("index"))
 
 @app.route("/access", methods=["GET", "POST"])
 def access():

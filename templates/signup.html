@@ -56,7 +56,9 @@
             </div>
         </div>
 
-        <form class="signup-form">
+        <form class="signup-form"
+      method="POST"
+      action="{{ url_for('signup') }}">
 
             <fieldset>
 
@@ -190,11 +192,13 @@
                         placeholder="Optional comments..."
                     ></textarea>
                 </div>
-
+                <div class="g-recaptcha"
+                    data-sitekey="6LdCxUIuAAAAAMmBuQQzClClhttPqcW0VG3sA3-X">
+                </div>
                 <button type="submit" class="button">
                     Register
                 </button>
-
+                
             </fieldset>
 
         </form>
@@ -205,7 +209,7 @@
 
     </div>
 </section>
-
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
 <section class="signup-bottom section-wrap">
     <span class="eyebrow">03 / STAY IN THE LOOP</span>
