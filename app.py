@@ -83,9 +83,11 @@ def note():
     flash("Message sent. We will try to get back to you in two business days.", "message")
     return redirect(url_for('note'))
     
-@app.route("/signup")
+@app.route("/signup", methods=["GET", "POST"])
 def signup():
-    return render_template("signup.html", page="signup")
+    if request.method == "GET":
+        return render_template("signup.html", page="signup")
+    abort(501)
 
 @app.route("/access", methods=["GET", "POST"])
 def access():
