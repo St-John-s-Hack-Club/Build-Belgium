@@ -123,7 +123,7 @@ def signup():
             ), 400
 
     email_sender.send_registration_email(name, email, age, school, experience, friends, team, comments)
-    flash("Registration succesfull, we will send you a message confirming it in the next two days.")
+    flash("Registration succesfull, we will send you a message confirming it in the next two days.", "success")
     return redirect(url_for("index"))
 
 @app.route("/access", methods=["GET", "POST"])
