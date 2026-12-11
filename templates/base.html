@@ -24,17 +24,7 @@
           href="{{ url_for('static', filename='img/favicon.png') }}">
 </head>
 <body>
-  <main class="container page-shell">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ category }}">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-
-        {% block content %}{% endblock %}
-    </main>
+        
   <div class="announcement">
     <span class="announcement-dot"></span>
     FIRST EDITION · BELGIUM · MARCH 2027
@@ -56,7 +46,15 @@
     </nav>
   </header>
 
-  <main>{% block content %}{% endblock %}</main>
+  <main>{% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}</main>
 
   <footer class="site-footer">
     <div class="footer-top">
