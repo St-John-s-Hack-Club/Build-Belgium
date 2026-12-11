@@ -163,6 +163,32 @@ def sender():
     email = request.form.get("recipient")
     subject = request.form.get("subject")
     html_message = request.form.get("html_content")
+    captcha_response = request.form.get(
+            "g-recaptcha-response"
+        )
+
+    if not captcha_response:
+        return render_template(
+            "mail-sending.html",
+            error="CAPTCHA_REQUIRED"
+        ), 400
+
+    verification = requests.post(
+        "https://www.google.com/recaptcha/api/siteverify",
+        data={
+           "secret": app.config["RECAPTCHA_SECRET_KEY"],
+            "response": captcha_response
+        },
+        timeout=10
+    )
+
+    result = verification.json()
+
+    if not result.get("success"):
+       return render_template(
+            "mail-sending.html",
+            error="CAPTCHA_INVALID"
+        ), 400
     email_sender.send_gen_email(email, subject, html_message)
     return redirect(url_for("sender"))
     abort(400)
