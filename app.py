@@ -101,7 +101,7 @@ def signup():
     
     if not captcha_response:
         return render_template(
-                "register.html",
+                "signup.html",
                 error="CAPTCHA_REQUIRED"
             ), 400
     
