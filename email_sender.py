@@ -254,7 +254,7 @@ def send_gen_email(recipient, subject, html_msg):
         smtp.send_message(msg)
 
 
-def send_registration_email(name, email, age, school, experience, friends, team, comments):
+def send_registration_email(name, email, age, school, lang, experience, friends, team, comments):
     recipient = EMAIL
     subject = "New registration"
     msg = EmailMessage()
@@ -265,6 +265,7 @@ def send_registration_email(name, email, age, school, experience, friends, team,
     email = escape(email)
     age = escape(age)
     school = escape(school)
+    lang = escape(lang)
     experience = escape(experience)
     friends = escape(friends)
     team = escape(team)
@@ -401,7 +402,13 @@ def send_registration_email(name, email, age, school, experience, friends, team,
                             {school}
                         </td>
                     </tr>
-
+                    <tr>
+                        <td style="padding: 12px 0; color: #999999; border-bottom: 1px solid #303030;">
+                        Language
+                        </td>
+                        <td style="padding: 12px 0; border-bottom: 1px solid #303030;>
+                            {lang}
+                        </td>
                     <tr>
                         <td style="padding: 12px 0; color: #999999; border-bottom: 1px solid #303030;">
                             Experience

@@ -5,6 +5,14 @@ import os
 from datetime import timedelta
 import hmac
 import requests
+import logging
+from supabase_client import (
+    supabase_admin,
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+)
+
+logger = logging.getLogger(__name__)
 
 app = Flask(__name__, static_folder="static")
 load_dotenv(".env")
@@ -83,48 +91,140 @@ def note():
     flash("Message sent. We will try to get back to you in two business days.", "message")
     return redirect(url_for('note'))
     
+
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
+
     if request.method == "GET":
         return render_template("signup.html", page="signup")
-    name = request.form.get("fullname")
-    email = request.form.get("email")
-    age = request.form.get("age")
-    school = request.form.get("school")
-    experience = request.form.get("experience")
-    friends = request.form.get("attending_friends")
-    team = request.form.get("team_preferences")
-    comments = request.form.get("comments")
-    captcha_response = request.form.get(
-                "g-recaptcha-response"
-            )
-    
+
+    # 1. Collect form data
+    name = request.form.get("fullname", "").strip()
+    email = request.form.get("email", "").strip().lower()
+    school = request.form.get("school", "").strip()
+    lang = request.form.get("lang", "").strip()
+    experience = request.form.get("experience", "").strip()
+    friends = request.form.get("attending_friends", "").strip()
+    team = request.form.get("team_preferences", "").strip()
+    comments = request.form.get("comments", "").strip()
+
+    # 2. Validate required fields
+    try:
+        age = int(request.form.get("age", ""))
+    except (ValueError, TypeError):
+        flash("Please enter a valid age.", "error")
+        return redirect(url_for("signup"))
+
+    if not name or not email or "@" not in email:
+        flash("Please enter a valid name and email address.", "error")
+        return redirect(url_for("signup"))
+
+    if not 13 <= age <= 18:
+        flash("Registration is only available for ages 13–18.", "error")
+        return redirect(url_for("signup"))
+
+    if lang not in ("en", "fr", "nl"):
+        flash("Please select a valid language.", "error")
+        return redirect(url_for("signup"))
+
+    # 3. Verify reCAPTCHA
+    captcha_response = request.form.get("g-recaptcha-response")
+
     if not captcha_response:
-        return render_template(
-                "signup.html",
-                error="CAPTCHA_REQUIRED"
-            ), 400
-    
-    verification = requests.post(
+        flash("Please complete the CAPTCHA.", "error")
+        return redirect(url_for("signup"))
+
+    try:
+        verification = requests.post(
             "https://www.google.com/recaptcha/api/siteverify",
             data={
-               "secret": app.config["RECAPTCHA_SECRET_KEY"],
+                "secret": app.config["RECAPTCHA_SECRET_KEY"],
                 "response": captcha_response
             },
             timeout=10
         )
-    
-    result = verification.json()
-    
-    if not result.get("success"):
-        return render_template(
-                "index.html",
-                error="CAPTCHA_INVALID"
-            ), 400
+        verification.raise_for_status()
+        result = verification.json()
 
-    email_sender.send_registration_email(name, email, age, school, experience, friends, team, comments)
-    flash("Registration succesfull, we will send you a message confirming it in the next two days.", "success")
-    return redirect(url_for("index"))
+    except requests.RequestException:
+        logger.exception("CAPTCHA verification service unavailable")
+        flash("CAPTCHA verification is temporarily unavailable.", "error")
+        return redirect(url_for("signup"))
+
+    if not result.get("success"):
+        flash("CAPTCHA verification failed. Please try again.", "error")
+        return redirect(url_for("signup"))
+
+    # 4. Create the Supabase account and send invitation
+    user_id = None
+
+    try:
+        invitation = supabase_admin.auth.admin.invite_user_by_email(
+            email,
+            options={
+                "data": {
+                    "fullname": name
+                },
+                "redirect_to": url_for(
+                    "activate_invite",
+                    _external=True
+                )
+            }
+        )
+
+        if not invitation.user:
+            raise RuntimeError("Supabase did not return a user.")
+
+        user_id = str(invitation.user.id)
+
+        # 5. Insert participant information
+        supabase_admin.table("registrations").insert({
+            "user_id": user_id,
+            "fullname": name,
+            "age": age,
+            "school": school,
+            "lang": lang,
+            "experience": experience,
+            "attending_friends": friends,
+            "team_preferences": team,
+            "comments": comments,
+            "status": "pending_review"
+        }).execute()
+
+    except Exception:
+        logger.exception("Participant registration failed")
+
+        # If the database insert failed after the invitation,
+        # remove the newly created account to avoid an orphan.
+        if user_id:
+            try:
+                supabase_admin.auth.admin.delete_user(user_id)
+            except Exception:
+                logger.exception("Could not clean up incomplete account")
+
+        flash(
+            "We could not complete your registration. "
+            "Please try again or contact us.",
+            "error"
+        )
+        return redirect(url_for("signup"))
+
+    # 6. Success
+    flash(
+        "Registration received! Please check your email "
+        "to activate your account.",
+        "success"
+    )
+
+    return redirect(url_for("signup"))
+
+@app.route("/activate")
+def activate_invite():
+    return render_template(
+        "activate.html",
+        supabase_url=SUPABASE_URL,
+        supabase_publishable_key=SUPABASE_PUBLISHABLE_KEY
+    )
 
 @app.route("/access", methods=["GET", "POST"])
 def access():
@@ -138,10 +238,10 @@ def access():
         if hmac.compare_digest(code, correct_code):
 
             session.clear()
-            session["mail_authorized"] = True
+            session["admin"] = True
             session.permanent = True
 
-            return redirect(url_for("sender"))
+            return redirect(url_for("admin"))
 
         return render_template(
             "access.html",
@@ -149,7 +249,22 @@ def access():
         )
 
     return render_template("access.html")
-        
+@app.route("/admin", methods=["POST", "GET"])
+def admin():
+    if not session.get("admin"):
+        flash("You are not authorized here, login first.", "info")
+        return redirect(url_for("access"))
+    stats = {
+        "total_registrations": 0,
+        "pending": 0,
+        "approved": 0,
+        "waitlisted": 0
+    }
+
+    return render_template(
+        "admin.html",
+        stats=stats
+    )
 
 
 
@@ -192,7 +307,9 @@ def sender():
     email_sender.send_gen_email(email, subject, html_message)
     return redirect(url_for("sender"))
     abort(400)
-
+@app.route("/admin/registrations")
+def registrations():
+    abort(501)
 @app.route("/logout")
 def logout():
     session.clear()
@@ -241,7 +358,9 @@ def too_many_requests(error):
 @app.errorhandler(500)
 def internal_error(error):
     return render_template("error.html", error_code=500), 500
-
+@app.errorhandler(501)
+def not_implemented(error):
+    return render_template("error.html", error_code=501), 501
 @app.errorhandler(502)
 def bad_gateway(error):
     return render_template("error.html", error_code=502), 502

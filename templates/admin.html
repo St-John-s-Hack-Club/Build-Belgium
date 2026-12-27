@@ -1,226 +1,195 @@
-
 {% extends "base.html" %}
 
-{% block title %}Admin Dashboard — Build Belgium{% endblock %}
+{% block title %}Admin Dashboard | Build Belgium{% endblock %}
 
 {% block content %}
 
-<section class="page-hero section-wrap compact-hero">
-    <div class="eyebrow">BUILD BELGIUM / ADMINISTRATION</div>
-    <h1>Control <span class="text-accent">center.</span></h1>
-    <p class="hero-description">
-        Manage the hackathon, participants and internal operations
-        from one central location.
-    </p>
-</section>
+<main class="admin-dashboard section-wrap">
 
-<section class="section-wrap admin-dashboard">
-
-    <!-- Dashboard header -->
-    <div class="admin-welcome">
+    <!-- Welcome -->
+    <section class="admin-welcome">
         <div>
-            <div class="eyebrow">ADMINISTRATION / OVERVIEW</div>
-            <h2>Dashboard</h2>
-            <p>Welcome back, {{ admin_name | default("Administrator") }}.</p>
+            <div class="eyebrow">
+                <span class="eyebrow-line"></span>
+                BUILD BELGIUM / ADMINISTRATION
+            </div>
+
+            <h2>Admin dashboard<span class="period">.</span></h2>
+
+            <!--<p>
+                Welcome back, {{ session.get('admin_username', 'Administrator') }}.
+                What would you like to manage today?
+            </p>-->
         </div>
 
         <div class="admin-status">
             <span class="status-dot"></span>
-            Admin session active
+            ADMIN ACCESS ACTIVE
         </div>
-    </div>
+    </section>
+
 
     <!-- Statistics -->
-    <div class="admin-stats">
+    <section class="admin-stats">
 
-        <article class="admin-stat-card">
+        <div class="admin-stat-card">
             <div class="stat-top">
                 <span>Registrations</span>
-                <span class="stat-icon">↗</span>
+                <span class="stat-icon">👥</span>
             </div>
-            <div class="stat-number">
-                {{ stats.registrations | default("--") }}
-            </div>
-            <div class="stat-description">Total registered participants</div>
-        </article>
 
-        <article class="admin-stat-card">
+            <div class="stat-number">
+                {{ stats.total_registrations | default('—') }}
+            </div>
+
+            <div class="stat-description">
+                Total participants registered
+            </div>
+        </div>
+
+
+        <div class="admin-stat-card">
             <div class="stat-top">
                 <span>Pending review</span>
-                <span class="stat-icon">◷</span>
+                <span class="stat-icon">⏳</span>
             </div>
-            <div class="stat-number">
-                {{ stats.pending | default("--") }}
-            </div>
-            <div class="stat-description">Registrations awaiting review</div>
-        </article>
 
-        <article class="admin-stat-card">
+            <div class="stat-number">
+                {{ stats.pending | default('—') }}
+            </div>
+
+            <div class="stat-description">
+                Registrations awaiting approval
+            </div>
+        </div>
+
+
+        <div class="admin-stat-card">
             <div class="stat-top">
-                <span>Contact messages</span>
-                <span class="stat-icon">✉</span>
+                <span>Approved</span>
+                <span class="stat-icon">✓</span>
             </div>
-            <div class="stat-number">
-                {{ stats.messages | default("--") }}
-            </div>
-            <div class="stat-description">Unresolved messages</div>
-        </article>
 
-        <article class="admin-stat-card">
+            <div class="stat-number">
+                {{ stats.approved | default('—') }}
+            </div>
+
+            <div class="stat-description">
+                Confirmed participants
+            </div>
+        </div>
+
+
+        <div class="admin-stat-card">
             <div class="stat-top">
-                <span>Teams</span>
-                <span class="stat-icon">⌘</span>
+                <span>Waiting list</span>
+                <span class="stat-icon">📋</span>
             </div>
-            <div class="stat-number">
-                {{ stats.teams | default("--") }}
-            </div>
-            <div class="stat-description">Currently assigned teams</div>
-        </article>
 
-    </div>
+            <div class="stat-number">
+                {{ stats.waitlisted | default('—') }}
+            </div>
+
+            <div class="stat-description">
+                Participants on the waiting list
+            </div>
+        </div>
+
+    </section>
+
 
     <!-- Management -->
-    <div class="admin-section-heading">
-        <div>
-            <div class="eyebrow">OPERATIONS</div>
-            <h2>Management</h2>
+    <section>
+
+        <div class="admin-section-heading">
+            <div>
+                <div class="admin-section-label">
+                    01 / MANAGEMENT
+                </div>
+
+                <h2>Manage your event</h2>
+            </div>
         </div>
-        <span class="admin-section-label">01 / 03</span>
-    </div>
 
-    <div class="admin-management-grid">
 
-        <a href="{{ url_for('admin_registrations') }}"
-           class="admin-card">
-            <div class="admin-card-icon">◉</div>
-            <div class="admin-card-content">
-                <h3>Registrations</h3>
-                <p>View participant applications, review details and manage registration status.</p>
-            </div>
-            <span class="admin-card-arrow">↗</span>
-        </a>
+        <div class="admin-management-grid">
 
-        <a href="{{ url_for('admin_messages') }}"
-           class="admin-card">
-            <div class="admin-card-icon">✉</div>
-            <div class="admin-card-content">
-                <h3>Contact messages</h3>
-                <p>Review incoming messages and keep track of outstanding enquiries.</p>
-            </div>
-            <span class="admin-card-arrow">↗</span>
-        </a>
+            <!-- Registrations -->
+            <a href="{{ url_for('registrations') }}"
+               class="admin-card admin-card-featured">
 
-        <a href="{{ url_for('admin_teams') }}"
-           class="admin-card">
-            <div class="admin-card-icon">⌘</div>
-            <div class="admin-card-content">
-                <h3>Team management</h3>
-                <p>Organise participants into teams and manage team assignments.</p>
-            </div>
-            <span class="admin-card-arrow">↗</span>
-        </a>
+                <div class="admin-card-icon">👥</div>
 
-        <a href="{{ url_for('admin_event') }}"
-           class="admin-card">
-            <div class="admin-card-icon">▦</div>
-            <div class="admin-card-content">
-                <h3>Event management</h3>
-                <p>Manage event information, schedules and general announcements.</p>
-            </div>
-            <span class="admin-card-arrow">↗</span>
-        </a>
+                <span class="admin-card-arrow">↗</span>
 
-    </div>
+                <div class="admin-card-content">
 
-    <!-- Communication -->
-    <div class="admin-section-heading">
-        <div>
-            <div class="eyebrow">COMMUNICATION</div>
-            <h2>Communication tools</h2>
+                    <span class="admin-card-tag">
+                        PARTICIPANTS
+                    </span>
+
+                    <h3>Registrations</h3>
+
+                    <p>
+                        View participant registrations, review applications,
+                        approve or reject submissions and manage the waiting list.
+                    </p>
+
+                </div>
+            </a>
+
+
+            <!-- Email sending -->
+            <a href="{{ url_for('sender') }}"
+               class="admin-card">
+
+                <div class="admin-card-icon">✉</div>
+
+                <span class="admin-card-arrow">↗</span>
+
+                <div class="admin-card-content">
+
+                    <span class="admin-card-tag">
+                        COMMUNICATION
+                    </span>
+
+                    <h3>Email sending</h3>
+
+                    <p>
+                        Compose and send emails to participants, venues,
+                        sponsors and other contacts using your email templates.
+                    </p>
+
+                </div>
+            </a>
+
         </div>
-        <span class="admin-section-label">02 / 03</span>
-    </div>
 
-    <div class="admin-management-grid">
+    </section>
 
-        <a href="/mail-sending" class="admin-card admin-card-featured">
-            <div class="admin-card-icon">↗</div>
-            <div class="admin-card-content">
-                <div class="admin-card-tag">EXISTING PORTAL</div>
-                <h3>Email sending portal</h3>
-                <p>Access the existing email portal to compose and send official Build Belgium emails.</p>
-            </div>
-            <span class="admin-card-arrow">↗</span>
-        </a>
 
-        <a href="{{ url_for('admin_email_templates') }}"
-           class="admin-card">
-            <div class="admin-card-icon">▤</div>
-            <div class="admin-card-content">
-                <h3>Email templates</h3>
-                <p>Manage standard communication templates and their content.</p>
-            </div>
-            <span class="admin-card-arrow">↗</span>
-        </a>
+    <!-- Footer panel -->
+    <section class="admin-footer-panel">
 
-    </div>
-
-    <!-- System -->
-    <div class="admin-section-heading">
         <div>
-            <div class="eyebrow">SYSTEM</div>
-            <h2>Administration</h2>
-        </div>
-        <span class="admin-section-label">03 / 03</span>
-    </div>
-
-    <div class="admin-management-grid">
-
-        <a href="{{ url_for('admin_users') }}"
-           class="admin-card">
-            <div class="admin-card-icon">♙</div>
-            <div class="admin-card-content">
-                <h3>Admin accounts</h3>
-                <p>Manage administrative users and their access permissions.</p>
+            <div class="eyebrow">
+                BUILD BELGIUM / CONTROL CENTRE
             </div>
-            <span class="admin-card-arrow">↗</span>
-        </a>
 
-        <a href="{{ url_for('admin_logs') }}"
-           class="admin-card">
-            <div class="admin-card-icon">≡</div>
-            <div class="admin-card-content">
-                <h3>Activity logs</h3>
-                <p>Review administrative activity and system events.</p>
-            </div>
-            <span class="admin-card-arrow">↗</span>
-        </a>
+            <h3>Everything in one place.</h3>
 
-        <a href="/access" class="admin-card">
-            <div class="admin-card-icon">⌑</div>
-            <div class="admin-card-content">
-                <div class="admin-card-tag">EXISTING PORTAL</div>
-                <h3>Access portal</h3>
-                <p>Open the existing Build Belgium authentication portal.</p>
-            </div>
-            <span class="admin-card-arrow">↗</span>
-        </a>
-
-    </div>
-
-    <!-- Quick information -->
-    <div class="admin-footer-panel">
-        <div>
-            <div class="eyebrow">BUILD BELGIUM / INTERNAL</div>
-            <h3>Administration overview</h3>
             <p>
-                This dashboard provides access to the internal management
-                tools of Build Belgium. Some sections may not yet be available.
+                This is your central administration dashboard.
+                Use the management tools above to keep the event running smoothly.
             </p>
         </div>
-        <div class="admin-footer-mark">BB.</div>
-    </div>
 
-</section>
+        <div class="admin-footer-mark">
+            BB<span>.</span>
+        </div>
+
+    </section>
+
+</main>
 
 {% endblock %}
