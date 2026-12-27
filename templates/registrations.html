@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Registrations | Build Belgium{% endblock %}
+
+{% block content %}
+
+<main class="admin-dashboard section-wrap">
+
+    <!-- Header -->
+    <section class="admin-welcome">
+        <div>
+            <div class="eyebrow">
+                <span class="eyebrow-line"></span>
+                BUILD BELGIUM / ADMINISTRATION
+            </div>
+
+            <h2>Registrations<span class="period">.</span></h2>
+
+            <p>Review and manage participant applications.</p>
+        </div>
+
+        <div class="admin-status">
+            <span class="status-dot"></span>
+            ADMIN ACCESS ACTIVE
+        </div>
+    </section>
+
+    <!-- Navigation -->
+    <div class="admin-section-heading">
+        <a href="{{ url_for('admin') }}">← Back to dashboard</a>
+    </div>
+
+    <!-- Filters -->
+    <section class="admin-registration-filters">
+
+        <form method="GET" action="{{ url_for('registrations') }}">
+
+            <div class="signup-field">
+                <label for="q">SEARCH PARTICIPANTS</label>
+                <input
+                    type="search"
+                    id="q"
+                    name="q"
+                    placeholder="Name, school, experience..."
+                    value="{{ search_query }}"
+                >
+            </div>
+
+            <div class="signup-field">
+                <label for="status">APPLICATION STATUS</label>
+
+                <select id="status" name="status">
+                    <option value="">All statuses</option>
+                    <option value="pending_review"
+                        {% if selected_status == 'pending_review' %}selected{% endif %}>
+                        Pending review
+                    </option>
+                    <option value="approved"
+                        {% if selected_status == 'approved' %}selected{% endif %}>
+                        Approved
+                    </option>
+                    <option value="waitlisted"
+                        {% if selected_status == 'waitlisted' %}selected{% endif %}>
+                        Waitlisted
+                    </option>
+                    <option value="rejected"
+                        {% if selected_status == 'rejected' %}selected{% endif %}>
+                        Rejected
+                    </option>
+                </select>
+            </div>
+
+            <div class="admin-filter-actions">
+                <button type="submit">Apply filters →</button>
+                <a href="{{ url_for('registrations') }}">Clear</a>
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- Registration list -->
+    <section class="admin-registration-section">
+
+        <div class="admin-section-heading">
+            <div>
+                <div class="admin-section-label">
+                    01 / PARTICIPANTS
+                </div>
+
+                <h2>Applications</h2>
+
+                <p>{{ registrations | length }} result(s) found.</p>
+            </div>
+        </div>
+
+        {% if registrations %}
+
+        <div class="admin-table-wrapper">
+
+            <table class="admin-registration-table">
+
+                <thead>
+                    <tr>
+                        <th>Participant</th>
+                        <th>Age</th>
+                        <th>School</th>
+                        <th>Language</th>
+                        <th>Status</th>
+                        <th>Registered</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for registration in registrations %}
+                    <tr>
+                        <td>
+    <a
+        class="admin-participant-link"
+        href="{{ url_for('registration_detail', user_id=registration.user_id) }}"
+    >
+        {{ registration.fullname }}
+        <span>↗</span>
+    </a>
+</td>
+
+                        <td>{{ registration.age }}</td>
+
+                        <td>{{ registration.school or "—" }}</td>
+
+                        <td>
+                            {% set languages = {
+                                "en": "English",
+                                "fr": "Français",
+                                "nl": "Nederlands"
+                            } %}
+                            {{ languages.get(registration.lang, registration.lang or "—") }}
+                        </td>
+
+                        <td>
+                            <span class="registration-status status-{{ registration.status }}">
+                                {{ registration.status.replace("_", " ") }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ registration.created_at[:10] if registration.created_at else "—" }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="admin-empty-state">
+            <h3>No registrations found.</h3>
+            <p>Try changing your search or status filters.</p>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+{% endblock %}

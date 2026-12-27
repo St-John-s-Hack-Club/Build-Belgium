@@ -907,3 +907,628 @@ main .note-page { max-width: 1100px; margin: 0 auto; padding: 70px 24px 110px; }
   .admin-footer-panel { padding: 24px; flex-direction: column; align-items: flex-start; }
   .admin-footer-mark { font-size: 40px; }
 }
+/* =========================================================
+   12. PARTICIPANT DASHBOARD
+========================================================= */
+
+.participant-dashboard {
+    padding-top: 56px;
+    padding-bottom: 100px;
+}
+
+.participant-welcome {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.participant-welcome h1 {
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 1;
+    letter-spacing: -.045em;
+    margin: 18px 0 12px;
+}
+
+.participant-welcome h1 span {
+    color: var(--red);
+}
+
+.participant-welcome p {
+    margin: 0;
+    color: var(--ink-soft);
+}
+
+.participant-error {
+    margin-bottom: 30px;
+    padding: 18px 22px;
+    background: var(--coral-soft);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.participant-status-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 30px;
+    margin-bottom: 64px;
+    background: var(--yellow);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+
+.participant-status-panel h2 {
+    font-size: clamp(28px, 3vw, 38px);
+    letter-spacing: -.035em;
+    line-height: 1.1;
+    margin: 12px 0 6px;
+}
+
+.participant-status-panel p {
+    margin: 0;
+    color: var(--ink-soft);
+}
+
+.participant-status {
+    flex-shrink: 0;
+    padding: 12px 18px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    font: 500 12px var(--mono);
+}
+
+.participant-section-heading {
+    margin-bottom: 26px;
+}
+
+.participant-section-heading h2 {
+    font-size: clamp(32px, 4vw, 46px);
+    letter-spacing: -.04em;
+    line-height: 1.05;
+    margin: 12px 0 0;
+}
+
+.participant-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.participant-info-card {
+    min-width: 0;
+    padding: 28px;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+}
+
+.participant-card-yellow { background: var(--yellow-soft); }
+.participant-card-blue { background: var(--sky-soft); }
+.participant-card-mint { background: var(--mint-soft); }
+.participant-card-lilac { background: var(--lilac-soft); }
+
+.participant-card-label {
+    display: inline-block;
+    font: 500 11px var(--mono);
+    letter-spacing: .08em;
+    margin-bottom: 12px;
+}
+
+.participant-info-card h3 {
+    font-size: 25px;
+    letter-spacing: -.03em;
+    margin: 0 0 24px;
+}
+
+.participant-info-item {
+    padding: 15px 0;
+    border-top: 1px solid rgba(21, 19, 31, .2);
+}
+
+.participant-info-item label {
+    display: block;
+    margin-bottom: 5px;
+    font: 500 11px var(--mono);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+}
+
+.participant-info-item p {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.participant-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 28px;
+    margin-top: 64px;
+    padding: 32px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--radius-lg);
+}
+
+.participant-footer .eyebrow {
+    color: var(--yellow);
+}
+
+.participant-footer h3 {
+    font-size: 24px;
+    margin: 12px 0 8px;
+}
+
+.participant-footer p {
+    max-width: 520px;
+    margin: 0;
+    color: #cfcad9;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+    .participant-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .participant-status-panel,
+    .participant-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .participant-status {
+        white-space: normal;
+    }
+}
+
+@media (max-width: 560px) {
+    .participant-welcome {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .participant-info-card {
+        padding: 22px;
+    }
+
+    .participant-status-panel {
+        padding: 24px;
+    }
+
+    .participant-footer {
+        padding: 24px;
+    }
+}
+/* =========================================
+   ADMIN — REGISTRATION TABLE
+========================================= */
+
+.admin-registration-section {
+    margin-top: 45px;
+}
+
+.admin-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: #fffdf7;
+    border: 2px solid #252525;
+    border-radius: 16px;
+    box-shadow: 5px 5px 0 #252525;
+    margin-top: 24px;
+}
+
+.admin-registration-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+}
+
+/* Table header */
+
+.admin-registration-table thead {
+    background: #f5e8bd;
+}
+
+.admin-registration-table th {
+    padding: 19px 20px;
+    font-family: var(--mono, monospace);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #555044;
+    border-bottom: 2px solid #252525;
+    white-space: nowrap;
+}
+
+/* Table body */
+
+.admin-registration-table td {
+    padding: 19px 20px;
+    font-size: 14px;
+    color: #353535;
+    border-bottom: 1px solid #e9e5da;
+    vertical-align: middle;
+}
+
+.admin-registration-table tbody tr {
+    transition: background 0.18s ease;
+}
+
+.admin-registration-table tbody tr:hover {
+    background: #fff4d8;
+}
+
+.admin-registration-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Participant name */
+
+.admin-registration-table td:first-child {
+    font-weight: 700;
+    color: #252525;
+}
+
+/* Status badges */
+
+.registration-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 11px;
+    border: 1px solid currentColor;
+    border-radius: 100px;
+    font-family: var(--mono, monospace);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.status-pending_review {
+    color: #94620a;
+    background: #fff0c2;
+}
+
+.status-approved {
+    color: #176b48;
+    background: #d9f5e6;
+}
+
+.status-waitlisted {
+    color: #385e9a;
+    background: #e1ebff;
+}
+
+.status-rejected {
+    color: #a33e3e;
+    background: #ffe2df;
+}
+
+/* Empty state */
+
+.admin-empty-state {
+    margin-top: 24px;
+    padding: 45px 25px;
+    text-align: center;
+    background: #fffdf7;
+    border: 2px dashed #bdb7a7;
+    border-radius: 16px;
+}
+
+.admin-empty-state h3 {
+    margin-bottom: 8px;
+    font-size: 21px;
+}
+
+.admin-empty-state p {
+    color: #777;
+    font-size: 14px;
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+    .admin-table-wrapper {
+        border-radius: 12px;
+        box-shadow: 3px 3px 0 #252525;
+    }
+
+    .admin-registration-table th,
+    .admin-registration-table td {
+        padding: 15px 14px;
+    }
+}
+/* =========================================
+   ADMIN — PARTICIPANT REVIEW
+========================================= */
+
+.admin-detail-back {
+    margin: 20px 0 30px;
+}
+
+.admin-detail-back a {
+    color: var(--ink, #252525);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.admin-detail-back a:hover {
+    text-decoration: underline;
+}
+
+.admin-participant-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink, #252525);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.admin-participant-link span {
+    opacity: 0;
+    transform: translate(-3px, 3px);
+    transition: 0.2s ease;
+}
+
+.admin-participant-link:hover span {
+    opacity: 1;
+    transform: translate(0, 0);
+}
+
+.participant-review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 30px;
+    margin-bottom: 30px;
+    background: var(--yellow-soft, #fff0c2);
+    border: 2px solid var(--ink, #252525);
+    border-radius: 18px;
+    box-shadow: 5px 5px 0 var(--ink, #252525);
+}
+
+.participant-review-header h2 {
+    margin: 10px 0 5px;
+    font-size: clamp(26px, 4vw, 38px);
+}
+
+.participant-review-header p {
+    margin: 0;
+    color: var(--ink-soft, #666);
+}
+
+.admin-review-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.admin-review-card {
+    min-width: 0;
+    padding: 26px;
+    border: 2px solid var(--ink, #252525);
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 var(--ink, #252525);
+}
+
+.review-yellow {
+    background: var(--yellow-soft, #fff0c2);
+}
+
+.review-blue {
+    background: var(--sky-soft, #e1ebff);
+}
+
+.review-mint {
+    background: var(--mint-soft, #d9f5e6);
+}
+
+.review-lilac {
+    background: var(--lilac-soft, #eee5ff);
+}
+
+.admin-review-card h3 {
+    margin: 12px 0 22px;
+    font-size: 21px;
+}
+
+.admin-review-fields {
+    display: grid;
+    gap: 18px;
+}
+
+.admin-review-fields > div {
+    display: grid;
+    gap: 5px;
+}
+
+.admin-review-fields span,
+.admin-review-metadata span {
+    font-family: var(--mono, monospace);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-soft, #666);
+}
+
+.admin-review-fields strong {
+    font-size: 15px;
+}
+
+.admin-review-fields p,
+.admin-review-long-text {
+    margin: 5px 0 0;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.admin-review-metadata {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 20px;
+    margin-top: 30px;
+    padding: 22px;
+    background: var(--surface, #fffdf7);
+    border: 1px solid #ded9cc;
+    border-radius: 14px;
+}
+
+.admin-review-metadata > div {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+
+.admin-review-metadata strong,
+.admin-review-metadata code {
+    overflow-wrap: anywhere;
+    font-size: 13px;
+}
+
+.admin-review-decision {
+    margin-top: 30px;
+    padding: 30px;
+    background: var(--surface, #fffdf7);
+    border: 2px solid var(--ink, #252525);
+    border-radius: 18px;
+    box-shadow: 5px 5px 0 var(--ink, #252525);
+}
+
+.admin-review-decision h3 {
+    margin: 12px 0 8px;
+    font-size: 24px;
+}
+
+.admin-review-decision > p {
+    max-width: 600px;
+    color: var(--ink-soft, #666);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.admin-review-decision form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 14px;
+    margin-top: 24px;
+}
+
+.admin-review-decision form label {
+    width: 100%;
+    font-family: var(--mono, monospace);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.admin-review-decision select {
+    min-width: 220px;
+    padding: 13px 15px;
+    border: 1px solid var(--ink, #252525);
+    border-radius: 8px;
+    background: white;
+    font: inherit;
+}
+
+.admin-review-decision button {
+    padding: 13px 20px;
+    border: 2px solid var(--ink, #252525);
+    border-radius: 8px;
+    background: var(--yellow, #f5d76e);
+    color: var(--ink, #252525);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-review-decision button:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 3px 3px 0 var(--ink, #252525);
+}
+
+@media (max-width: 700px) {
+    .participant-review-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 22px;
+    }
+
+    .admin-review-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-review-metadata {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-review-decision {
+        padding: 22px;
+    }
+
+    .admin-review-decision form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-review-decision select,
+    .admin-review-decision button {
+        width: 100%;
+    }
+}
+.admin-email-action {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid #ded9cc;
+}
+
+.admin-email-action h4 {
+    margin: 0 0 6px;
+    font-size: 17px;
+}
+
+.admin-email-action p {
+    margin: 0;
+    color: var(--ink-soft, #666);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.admin-email-button {
+    padding: 13px 20px;
+    background: var(--mint-soft, #d9f5e6);
+    border: 2px solid var(--ink, #252525);
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.admin-email-disabled {
+    font-style: italic;
+}

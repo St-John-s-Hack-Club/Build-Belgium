@@ -1,0 +1,98 @@
+
+{% extends "base.html" %}
+
+{% block title %}Participant Login — Build Belgium{% endblock %}
+
+{% block content %}
+
+<section class="signup-section section-wrap">
+    <div class="signup-intro">
+        <span class="eyebrow">BUILD BELGIUM / PARTICIPANT PORTAL</span>
+        <h2>Welcome back.</h2>
+        <p>Log in to access your registration.</p>
+    </div>
+
+    <div class="signup-card">
+        <div class="signup-card-header">
+            <div>
+                <span class="eyebrow">PARTICIPANT LOGIN</span>
+                <h3>Access your account.</h3>
+            </div>
+        </div>
+
+        <div id="login-error" role="alert"
+             style="display:none; color:#c0392b; margin-bottom:20px;">
+        </div>
+
+        <form id="login-form" class="signup-form">
+            <fieldset>
+                <div class="signup-field">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email"
+                           autocomplete="email" required>
+                </div>
+
+                <div class="signup-field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password"
+                           autocomplete="current-password" required>
+                </div>
+
+                <button type="submit" class="button" id="login-button">
+                    LOG IN
+                </button>
+            </fieldset>
+        </form>
+
+        <p class="signup-required-note">
+            Having trouble accessing your account?
+            <a href="{{ url_for('contact') }}">Contact us.</a>
+        </p>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const client = window.supabase.createClient(
+    {{ supabase_url | tojson }},
+    {{ supabase_publishable_key | tojson }}
+);
+
+const form = document.getElementById("login-form");
+const errorBox = document.getElementById("login-error");
+const button = document.getElementById("login-button");
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    errorBox.style.display = "none";
+    button.disabled = true;
+    button.textContent = "LOGGING IN...";
+
+    try {
+        const { data, error } = await client.auth.signInWithPassword({
+            email: document.getElementById("email").value.trim(),
+            password: document.getElementById("password").value
+        });
+
+        if (error) throw error;
+
+        if (!data.session) {
+            throw new Error("Could not establish a login session.");
+        }
+
+        window.location.assign("{{ url_for('participant_dashboard') }}");
+
+    } catch (error) {
+        errorBox.textContent =
+            "Login failed. Check your email and password, and make sure your email is verified.";
+        errorBox.style.display = "block";
+
+        button.disabled = false;
+        button.textContent = "LOG IN";
+    }
+});
+</script>
+
+{% endblock %}

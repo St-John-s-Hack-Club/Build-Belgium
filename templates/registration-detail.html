@@ -1,0 +1,237 @@
+
+{% extends "base.html" %}
+
+{% block title %}Review Application | Build Belgium{% endblock %}
+
+{% block content %}
+
+<main class="admin-dashboard section-wrap">
+
+    <!-- Header -->
+    <section class="admin-welcome">
+        <div>
+            <div class="eyebrow">
+                <span class="eyebrow-line"></span>
+                BUILD BELGIUM / PARTICIPANT REVIEW
+            </div>
+
+            <h2>Application<span class="period">.</span></h2>
+            <p>Review the participant's registration details.</p>
+        </div>
+
+        <div class="admin-status">
+            <span class="status-dot"></span>
+            ADMIN ACCESS ACTIVE
+        </div>
+    </section>
+
+    <div class="admin-detail-back">
+        <a href="{{ url_for('registrations') }}">
+            ← Back to registrations
+        </a>
+    </div>
+
+    <!-- Participant identity -->
+    <section class="participant-review-header">
+
+        <div>
+            <span class="admin-card-tag">PARTICIPANT</span>
+            <h2>{{ registration.fullname }}</h2>
+
+            <p>
+                {{ participant_email or "Email unavailable" }}
+            </p>
+        </div>
+
+        <div class="registration-status status-{{ registration.status }}">
+            {{ registration.status.replace("_", " ") }}
+        </div>
+
+    </section>
+
+    <!-- Personal information -->
+    <section class="admin-review-grid">
+
+        <article class="admin-review-card review-yellow">
+            <div class="admin-card-tag">01 / PERSONAL INFORMATION</div>
+            <h3>About the participant</h3>
+
+            <div class="admin-review-fields">
+
+                <div>
+                    <span>Full name</span>
+                    <strong>{{ registration.fullname }}</strong>
+                </div>
+
+                <div>
+                    <span>Age</span>
+                    <strong>{{ registration.age or "—" }}</strong>
+                </div>
+
+                <div>
+                    <span>School</span>
+                    <strong>{{ registration.school or "—" }}</strong>
+                </div>
+
+                <div>
+                    <span>Preferred language</span>
+                    <strong>
+                        {% set languages = {
+                            "en": "English",
+                            "fr": "Français",
+                            "nl": "Nederlands"
+                        } %}
+                        {{ languages.get(registration.lang, registration.lang or "—") }}
+                    </strong>
+                </div>
+
+            </div>
+        </article>
+
+        <article class="admin-review-card review-blue">
+            <div class="admin-card-tag">02 / EXPERIENCE</div>
+            <h3>Programming experience</h3>
+
+            <p class="admin-review-long-text">
+                {{ registration.experience or "No experience information provided." }}
+            </p>
+        </article>
+
+        <article class="admin-review-card review-mint">
+            <div class="admin-card-tag">03 / TEAM PREFERENCES</div>
+            <h3>Friends and teammates</h3>
+
+            <div class="admin-review-fields">
+
+                <div>
+                    <span>People they would like to attend with</span>
+                    <p>{{ registration.attending_friends or "None specified." }}</p>
+                </div>
+
+                <div>
+                    <span>Team preferences</span>
+                    <p>{{ registration.team_preferences or "No preferences specified." }}</p>
+                </div>
+
+            </div>
+        </article>
+
+        <article class="admin-review-card review-lilac">
+            <div class="admin-card-tag">04 / ADDITIONAL INFORMATION</div>
+            <h3>Comments</h3>
+
+            <p class="admin-review-long-text">
+                {{ registration.comments or "No additional comments." }}
+            </p>
+        </article>
+
+    </section>
+
+    <!-- Registration metadata -->
+    <section class="admin-review-metadata">
+
+        <div>
+            <span>Registration date</span>
+            <strong>
+                {{ registration.created_at[:10] if registration.created_at else "—" }}
+            </strong>
+        </div>
+
+        <div>
+            <span>Participant ID</span>
+            <code>{{ registration.user_id }}</code>
+        </div>
+
+    </section>
+
+    <!-- Status management -->
+    <section class="admin-review-decision">
+
+        <div class="admin-card-tag">05 / APPLICATION DECISION</div>
+        <h3>Update application status</h3>
+
+        <p>
+            Changing the status updates the participant's registration
+            immediately. It does not send an email.
+        </p>
+
+        <form method="POST">
+
+            <input
+                type="hidden"
+                name="_csrf_token"
+                value="{{ csrf_token }}"
+            >
+
+            <label for="status">NEW STATUS</label>
+
+            <select id="status" name="status" required>
+                <option value="pending_review"
+                    {% if registration.status == "pending_review" %}selected{% endif %}>
+                    Pending review
+                </option>
+
+                <option value="approved"
+                    {% if registration.status == "approved" %}selected{% endif %}>
+                    Approved
+                </option>
+
+                <option value="waitlisted"
+                    {% if registration.status == "waitlisted" %}selected{% endif %}>
+                    Waitlisted
+                </option>
+
+                <option value="rejected"
+                    {% if registration.status == "rejected" %}selected{% endif %}>
+                    Rejected
+                </option>
+            </select>
+
+            <button type="submit">
+                Save application status →
+            </button>
+
+        </form>
+        <div class="admin-email-action">
+
+    <div>
+        <h4>Send decision notification</h4>
+        <p>
+            This sends an email corresponding to the participant's
+            currently saved application status.
+        </p>
+    </div>
+
+    {% if registration.status in ["approved", "waitlisted", "rejected"] %}
+
+    <form
+        method="POST"
+        action="{{ url_for('send_participant_decision_email', user_id=registration.user_id) }}"
+        onsubmit="return confirm('Send this decision email to {{ registration.fullname | e }}?');"
+    >
+        <input
+            type="hidden"
+            name="_csrf_token"
+            value="{{ csrf_token }}"
+        >
+
+        <button type="submit" class="admin-email-button">
+            Send {{ registration.status.replace("_", " ") }} email →
+        </button>
+    </form>
+
+    {% else %}
+
+    <p class="admin-email-disabled">
+        Save an approved, rejected or waitlisted status first.
+    </p>
+
+    {% endif %}
+
+</div>
+
+    </section>
+
+</main>
+
+{% endblock %}

@@ -4,6 +4,8 @@ import os
 from email.message import EmailMessage
 from dotenv import load_dotenv
 from html import escape
+import ssl
+from email.utils import parseaddr
 
 #----------VARIABLES--------- (variables come from the .env file)
 load_dotenv()
@@ -520,4 +522,384 @@ def send_registration_email(name, email, age, school, lang, experience, friends,
 
         smtp.login(SMTP_EMAIL, PASSWORD)
         smtp.send_message(msg)
-    
+
+def send_decision_email(name, recipient, status):
+    templates = {
+        "approved": {
+            "subject": "You're in! — Build Belgium",
+            "badge": "APPLICATION APPROVED",
+            "headline": "YOU'RE IN",
+            "subtitle": "WELCOME TO BUILD BELGIUM",
+            "title": "Your application has been approved!",
+            "message": (
+                "Great news! Your application to "
+                "<strong>Build Belgium</strong> has been approved. "
+                "We're looking forward to welcoming you and seeing "
+                "what you'll build."
+            ),
+            "card_title": "WHAT HAPPENS NEXT?",
+            "card_message": (
+                "Your place has been confirmed. Keep an eye on your "
+                "inbox for further information about finishing your registration "
+                "and usefull information about the event, "
+                "including practical details and what to prepare."
+            ),
+            "color": "#c8f4e4",
+            "footer": "SEE YOU AT BUILD BELGIUM."
+        },
+
+        "waitlisted": {
+            "subject": "An update on your application — Build Belgium",
+            "badge": "REGISTRATION UPDATE",
+            "headline": "ALMOST THERE",
+            "subtitle": "AN UPDATE ON YOUR APPLICATION",
+            "title": "You've been placed on our waiting list.",
+            "message": (
+                "Thank you for applying to <strong>Build Belgium</strong>! "
+                "We've received your application and placed you on our "
+                "waiting list. This means we may still be able to offer "
+                "you a place if one becomes available."
+            ),
+            "card_title": "WHAT HAPPENS NEXT?",
+            "card_message": (
+                "We'll contact you by email if a place becomes available. "
+                "Please keep an eye on your inbox for updates."
+            ),
+            "color": "#fff1b8",
+            "footer": "WE'LL BE IN TOUCH."
+        },
+
+        "rejected": {
+            "subject": "An update on your application — Build Belgium",
+            "badge": "APPLICATION UPDATE",
+            "headline": "THANK YOU.",
+            "subtitle": "AN UPDATE ON YOUR APPLICATION",
+            "title": "An update about your registration.",
+            "message": (
+                "Thank you for your interest in <strong>Build Belgium</strong> "
+                "and for taking the time to apply. Unfortunately, we are full and "
+                "unable to offer you a place at this edition of the event."
+            ),
+            "card_title": "KEEP BUILDING.",
+            "card_message": (
+                "We appreciate your interest in technology, creativity "
+                "and building things. We hope you'll keep creating, "
+                "experimenting and taking on new projects."
+            ),
+            "color": "#f8d4d0",
+            "footer": "KEEP CREATING."
+        }
+    }
+
+    if status not in templates:
+        raise ValueError("Invalid application status")
+
+    email_address = parseaddr(recipient)[1]
+
+    if (
+        not email_address
+        or email_address != recipient
+        or "\r" in recipient
+        or "\n" in recipient
+    ):
+        raise ValueError("Invalid recipient email address")
+
+    template = templates[status]
+
+    safe_name = escape(name)
+    safe_headline = escape(template["headline"])
+    safe_title = escape(template["title"])
+    safe_message = template["message"]
+    safe_card_title = escape(template["card_title"])
+    safe_card_message = escape(template["card_message"])
+    safe_badge = escape(template["badge"])
+    safe_subtitle = escape(template["subtitle"])
+    safe_footer = escape(template["footer"])
+
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{escape(template["subject"])}</title>
+</head>
+
+<body style="
+    margin: 0;
+    padding: 30px 12px;
+    background-color: #fdfbf4;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #15131f;
+">
+
+<table role="presentation" width="100%" cellspacing="0"
+       cellpadding="0" border="0">
+<tr>
+<td align="center">
+
+<table role="presentation" width="100%" cellspacing="0"
+       cellpadding="0" border="0"
+       style="max-width: 600px;">
+
+    <!-- HEADER -->
+    <tr>
+        <td align="center"
+            style="
+                background-color: #15131f;
+                padding: 28px 20px;
+                border-radius: 16px 16px 0 0;
+            ">
+
+            <img
+                src="https://buildbelgium.com/favicon.png"
+                alt="Build Belgium logo"
+                width="64"
+                height="64"
+                style="
+                    display: block;
+                    width: 64px;
+                    height: 64px;
+                    object-fit: contain;
+                    margin: 0 auto 12px;
+                    border-radius: 10px;
+                "
+            >
+
+            <div style="
+                color: #fdfbf4;
+                font-size: 22px;
+                font-weight: bold;
+                letter-spacing: 1px;
+            ">
+                BUILD BELGIUM
+            </div>
+
+            <div style="
+                color: #ffcb1f;
+                font-size: 10px;
+                letter-spacing: 2px;
+                margin-top: 8px;
+            ">
+                A HACKATHON BY TEENS, FOR TEENS
+            </div>
+
+        </td>
+    </tr>
+
+    <!-- MAIN CONTENT -->
+    <tr>
+        <td style="
+            background-color: #ffffff;
+            padding: 38px 32px;
+            border-left: 2px solid #15131f;
+            border-right: 2px solid #15131f;
+        ">
+
+            <div style="
+                display: inline-block;
+                background-color: {template["color"]};
+                border: 1px solid #15131f;
+                border-radius: 20px;
+                padding: 6px 12px;
+                font-size: 10px;
+                font-weight: bold;
+                letter-spacing: 1px;
+                margin-bottom: 22px;
+            ">
+                {safe_badge}
+            </div>
+
+            <h1 style="
+                font-size: 42px;
+                line-height: 1;
+                letter-spacing: -2px;
+                margin: 0 0 12px;
+                color: #15131f;
+            ">
+                {safe_headline}<span style="color:#e03a2b;">.</span>
+            </h1>
+
+            <p style="
+                font-size: 11px;
+                letter-spacing: 2px;
+                color: #4b4859;
+                margin: 0 0 30px;
+            ">
+                {safe_subtitle}
+            </p>
+
+            <div style="
+                height: 2px;
+                background-color: #15131f;
+                margin-bottom: 28px;
+            "></div>
+
+            <h2 style="
+                font-size: 25px;
+                letter-spacing: -1px;
+                margin: 0 0 18px;
+            ">
+                {safe_title}
+            </h2>
+
+            <p style="
+                font-size: 15px;
+                line-height: 1.7;
+                margin: 0 0 18px;
+            ">
+                Hi {safe_name},
+            </p>
+
+            <p style="
+                font-size: 15px;
+                line-height: 1.7;
+                color: #4b4859;
+                margin: 0 0 26px;
+            ">
+                {safe_message}
+            </p>
+
+            <!-- INFORMATION CARD -->
+            <table role="presentation" width="100%"
+                   cellspacing="0" cellpadding="0" border="0"
+                   style="
+                       background-color: {template["color"]};
+                       border: 2px solid #15131f;
+                       border-radius: 12px;
+                       margin-bottom: 28px;
+                   ">
+                <tr>
+                    <td style="padding: 20px 22px;">
+
+                        <p style="
+                            font-size: 11px;
+                            font-weight: bold;
+                            letter-spacing: 1px;
+                            margin: 0 0 10px;
+                        ">
+                            {safe_card_title}
+                        </p>
+
+                        <p style="
+                            font-size: 15px;
+                            line-height: 1.6;
+                            margin: 0;
+                        ">
+                            {safe_card_message}
+                        </p>
+
+                    </td>
+                </tr>
+            </table>
+
+            <div style="
+                height: 2px;
+                background-color: #15131f;
+                margin: 30px 0 24px;
+            "></div>
+
+            <p style="
+                font-size: 13px;
+                line-height: 1.7;
+                margin: 0;
+            ">
+                If you have any questions, feel free to contact us at
+                <a href="mailto:contact@buildbelgium.com"
+                   style="color:#3f5cff;">
+                    contact@buildbelgium.com
+                </a>.
+            </p>
+
+        </td>
+    </tr>
+
+    <!-- FOOTER -->
+    <tr>
+        <td align="center" style="
+            background-color: #15131f;
+            padding: 28px 20px;
+            border-radius: 0 0 16px 16px;
+        ">
+
+            <div style="
+                color: #ffcb1f;
+                font-size: 23px;
+                font-weight: bold;
+                letter-spacing: -1px;
+            ">
+                BUILD BELGIUM.
+            </div>
+
+            <p style="
+                color: #fdfbf4;
+                font-size: 12px;
+                margin: 10px 0;
+            ">
+                A hackathon by teens, for teens.
+            </p>
+
+            <a href="https://buildbelgium.com"
+               style="
+                   color: #ffcb1f;
+                   font-size: 11px;
+                   text-decoration: none;
+               ">
+                buildbelgium.com
+            </a>
+
+            <p style="
+                color: #aaa5b7;
+                font-size: 10px;
+                margin: 20px 0 0;
+            ">
+                © 2026 Build Belgium. All rights reserved.
+            </p>
+
+        </td>
+    </tr>
+
+</table>
+
+</td>
+</tr>
+</table>
+
+</body>
+</html>"""
+
+    text_messages = {
+        "approved": (
+            f"Hi {name},\n\n"
+            "Great news! Your Build Belgium application has been approved.\n\n"
+            "Keep an eye on your inbox for further event information.\n\n"
+            "See you at Build Belgium!"
+        ),
+        "waitlisted": (
+            f"Hi {name},\n\n"
+            "Your Build Belgium application has been placed on our waiting list.\n\n"
+            "We'll contact you if a place becomes available."
+        ),
+        "rejected": (
+            f"Hi {name},\n\n"
+            "Thank you for applying to Build Belgium. Unfortunately, "
+            "we are unable to offer you a place at this edition.\n\n"
+            "We hope you'll keep creating and building!"
+        )
+    }
+
+    msg = EmailMessage()
+    msg["Subject"] = template["subject"]
+    msg["From"] = EMAIL
+    msg["To"] = recipient
+
+    msg.set_content(text_messages[status])
+    msg.add_alternative(html, subtype="html")
+
+    context = ssl.create_default_context()
+
+    with smtplib.SMTP(SMTP_SERVER, int(SMTP_PORT)) as server:
+        server.ehlo()
+        server.starttls(context=context)
+        server.ehlo()
+        server.login(SMTP_EMAIL, PASSWORD)
+        server.send_message(msg)

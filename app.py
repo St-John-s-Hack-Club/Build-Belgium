@@ -2,6 +2,7 @@ from flask import Flask, render_template, send_from_directory, request, url_for,
 from dotenv import load_dotenv
 import email_sender
 import os
+import secrets
 from datetime import timedelta
 import hmac
 import requests
@@ -11,6 +12,7 @@ from supabase_client import (
     SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY
 )
+from werkzeug.exceptions import HTTPException
 
 logger = logging.getLogger(__name__)
 
@@ -252,28 +254,54 @@ def access():
         )
 
     return render_template("access.html")
-@app.route("/admin", methods=["POST", "GET"])
+@app.route("/admin", methods=["GET"])
 def admin():
     if not session.get("admin"):
-        flash("You are not authorized here, login first.", "info")
+        flash("You are not authorized here. Please log in first.", "info")
         return redirect(url_for("access"))
+
     stats = {
-        "total_registrations": 0,
-        "pending": 0,
-        "approved": 0,
-        "waitlisted": 0
+        "total_registrations": "—",
+        "pending": "—",
+        "approved": "—",
+        "waitlisted": "—"
     }
 
-    return render_template(
-        "admin.html",
-        stats=stats
-    )
+    try:
+        response = (
+            supabase_admin
+            .table("registrations")
+            .select("status")
+            .execute()
+        )
+
+        registrations = response.data or []
+
+        stats["total_registrations"] = len(registrations)
+        stats["pending"] = sum(
+            r.get("status") == "pending_review"
+            for r in registrations
+        )
+        stats["approved"] = sum(
+            r.get("status") == "approved"
+            for r in registrations
+        )
+        stats["waitlisted"] = sum(
+            r.get("status") == "waitlisted"
+            for r in registrations
+        )
+
+    except Exception:
+        logger.exception("Could not load admin dashboard statistics")
+        flash("Could not load registration statistics.", "error")
+
+    return render_template("admin.html", stats=stats)
 
 
 
 @app.route("/mail-sending", methods=["POST", "GET"])
 def sender():
-    if not session.get("mail_authorized"):
+    if not session.get("admin"):
         abort(401)
     if request.method == "GET":
         return render_template("mail-sending.html", page="sender")
@@ -309,15 +337,278 @@ def sender():
         ), 400
     email_sender.send_gen_email(email, subject, html_message)
     return redirect(url_for("sender"))
-    abort(400)
-@app.route("/admin/registrations")
+
+@app.route("/admin/registrations", methods=["GET"])
 def registrations():
-    abort(501)
+    if not session.get("admin"):
+        flash("You are not authorized here. Please log in first.", "info")
+        return redirect(url_for("access"))
+
+    search_query = request.args.get("q", "").strip()
+    selected_status = request.args.get("status", "").strip()
+
+    allowed_statuses = {
+        "pending_review",
+        "approved",
+        "rejected",
+        "waitlisted"
+    }
+
+    if selected_status not in allowed_statuses:
+        selected_status = ""
+
+    try:
+        query = (
+            supabase_admin
+            .table("registrations")
+            .select(
+                "user_id, fullname, age, school, lang, experience, "
+                "attending_friends, team_preferences, comments, "
+                "status, created_at"
+            )
+            .order("created_at", desc=True)
+        )
+
+        if selected_status:
+            query = query.eq("status", selected_status)
+
+        response = query.execute()
+        registration_list = response.data or []
+
+        # Apply search across the fields currently stored in the table.
+        if search_query:
+            term = search_query.casefold()
+
+            searchable_fields = [
+                "fullname",
+                "school",
+                "experience",
+                "attending_friends",
+                "team_preferences",
+                "comments"
+            ]
+
+            registration_list = [
+                registration
+                for registration in registration_list
+                if any(
+                    term in str(registration.get(field) or "").casefold()
+                    for field in searchable_fields
+                )
+            ]
+
+    except Exception:
+        logger.exception("Could not load registrations")
+        flash("Could not retrieve registrations from the database.", "error")
+        registration_list = []
+
+    return render_template(
+        "registrations.html",
+        registrations=registration_list,
+        search_query=search_query,
+        selected_status=selected_status
+    )
+
+@app.route("/admin/registrations/<user_id>", methods=["GET", "POST"])
+def registration_detail(user_id):
+    if not session.get("admin"):
+        flash("You are not authorized here. Please log in first.", "info")
+        return redirect(url_for("access"))
+
+    allowed_statuses = {
+        "pending_review",
+        "approved",
+        "rejected",
+        "waitlisted"
+    }
+
+    # Retrieve the registration
+    try:
+        response = (
+            supabase_admin
+            .table("registrations")
+            .select(
+                "user_id, fullname, age, school, lang, experience, "
+                "attending_friends, team_preferences, comments, "
+                "status, created_at, updated_at"
+            )
+            .eq("user_id", user_id)
+            .limit(1)
+            .execute()
+        )
+
+        records = response.data or []
+
+        if not records:
+            abort(404)
+
+        registration = records[0]
+
+    except Exception as error:
+        if getattr(error, "code", None) == "PGRST116":
+            abort(404)
+
+        logger.exception("Could not retrieve participant application")
+        abort(500)
+
+    # Update application status
+    if request.method == "POST":
+
+        submitted_token = request.form.get("_csrf_token", "")
+        expected_token = session.get("registration_csrf", "")
+
+        if (
+            not expected_token
+            or not hmac.compare_digest(submitted_token, expected_token)
+        ):
+            abort(403)
+
+        new_status = request.form.get("status", "")
+
+        if new_status not in allowed_statuses:
+            flash("Invalid application status.", "error")
+            return redirect(
+                url_for("registration_detail", user_id=user_id)
+            )
+
+        try:
+            (
+                supabase_admin
+                .table("registrations")
+                .update({"status": new_status})
+                .eq("user_id", user_id)
+                .execute()
+            )
+
+            session.pop("registration_csrf", None)
+
+            flash("Application status updated successfully.", "success")
+
+        except Exception:
+            logger.exception("Could not update application status")
+            flash("Could not update the application status.", "error")
+
+        return redirect(
+            url_for("registration_detail", user_id=user_id)
+        )
+
+    # Create a CSRF token for the status form
+    if "registration_csrf" not in session:
+        session["registration_csrf"] = secrets.token_urlsafe(32)
+
+    # Retrieve participant email from Supabase Auth
+    participant_email = None
+
+    try:
+        auth_response = supabase_admin.auth.admin.get_user_by_id(user_id)
+
+        if auth_response.user:
+            participant_email = auth_response.user.email
+
+    except Exception:
+        logger.exception("Could not retrieve participant email")
+
+    return render_template(
+        "registration-detail.html",
+        registration=registration,
+        participant_email=participant_email,
+        csrf_token=session["registration_csrf"]
+    )
+
+@app.route(
+    "/admin/registrations/<user_id>/send-email",
+    methods=["POST"]
+)
+def send_participant_decision_email(user_id):
+
+    if not session.get("admin"):
+        abort(401)
+
+    submitted_token = request.form.get("_csrf_token", "")
+    expected_token = session.get("registration_csrf", "")
+
+    if (
+        not expected_token
+        or not hmac.compare_digest(submitted_token, expected_token)
+    ):
+        abort(403)
+
+    try:
+        # Get the participant's current registration
+        response = (
+            supabase_admin
+            .table("registrations")
+            .select("fullname, status")
+            .eq("user_id", user_id)
+            .limit(1)
+            .execute()
+        )
+
+        records = response.data or []
+
+        if not records:
+            abort(404)
+
+        registration = records[0]
+        status = registration["status"]
+
+        if status not in ("approved", "waitlisted", "rejected"):
+            flash(
+                "Set the application status before sending a decision email.",
+                "error"
+            )
+            return redirect(
+                url_for("registration_detail", user_id=user_id)
+            )
+
+        # Retrieve the email address from Supabase Auth
+        auth_response = supabase_admin.auth.admin.get_user_by_id(user_id)
+
+        if not auth_response.user or not auth_response.user.email:
+            flash("Could not retrieve the participant's email address.", "error")
+            return redirect(
+                url_for("registration_detail", user_id=user_id)
+            )
+
+        email_sender.send_decision_email(
+            registration["fullname"],
+            auth_response.user.email,
+            status
+        )
+
+        flash("Decision email sent successfully.", "success")
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Could not send participant decision email")
+        flash("Could not send the decision email.", "error")
+
+    return redirect(
+        url_for("registration_detail", user_id=user_id)
+    )
+
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for("index"))
 
+
+@app.route("/login")
+def participant_login():
+    return render_template(
+        "login.html",
+        supabase_url=SUPABASE_URL,
+        supabase_publishable_key=SUPABASE_PUBLISHABLE_KEY
+    )
+
+
+@app.route("/participant")
+def participant_dashboard():
+    return render_template(
+        "participant.html",
+        supabase_url=SUPABASE_URL,
+        supabase_publishable_key=SUPABASE_PUBLISHABLE_KEY
+    )
 
 @app.route("/teapot")
 def teapotnorm():
