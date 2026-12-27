@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Programs — Build Belgium{% endblock %}
+
+{% block content %}
+
+<section class="programs-hero section-wrap">
+    <div class="eyebrow">
+        <span class="eyebrow-line"></span>
+        KEEP BUILDING. KEEP EXPLORING.
+    </div>
+
+    <h1>
+        THERE'S<br>
+        MORE TO<br>
+        <span class="highlight-word">BUILD.</span>
+    </h1>
+
+    <p class="programs-intro">
+        Build Belgium is just the beginning.
+        Discover communities, programs and opportunities
+        for young people who love making things.
+    </p>
+
+    <div class="programs-hero-bottom">
+        <span>01 / FIND YOUR NEXT THING</span>
+        <span>EXPLORE BELOW ↓</span>
+    </div>
+</section>
+
+
+<section class="programs-intro-section section-wrap">
+    <div class="section-index">01 — WHAT'S OUT THERE?</div>
+
+    <div class="programs-intro-grid">
+        <h2>ONE EVENT.<br><span>ENDLESS POSSIBILITIES.</span></h2>
+
+        <p>
+            Whether you're into programming, hardware, entrepreneurship
+            or just experimenting with weird ideas, there's a community
+            out there for you.
+
+            We've put together a collection of programs and initiatives
+            worth checking out.
+        </p>
+    </div>
+</section>
+
+
+<section class="programs-list section-wrap">
+
+    <div class="section-index">02 — FIND YOUR COMMUNITY</div>
+
+    <!-- HACK CLUB -->
+    <article class="program-card program-yellow">
+        <div class="program-number">01 / COMMUNITY</div>
+
+        <div class="program-card-content">
+            <div class="program-logo">
+                <img
+                    src="https://assets.hackclub.com/icon-rounded.svg"
+                    alt="Hack Club logo"
+                    loading="lazy"
+                >
+            </div>
+
+            <div class="program-info">
+                <h3>HACK CLUB</h3>
+
+                <p class="program-description">
+                    A global community of young makers who learn
+                    to code by building projects. Find other hackers,
+                    join events and turn your ideas into reality.
+                </p>
+
+                <div class="program-tags">
+                    <span>CODING</span>
+                    <span>HARDWARE</span>
+                    <span>COMMUNITY</span>
+                </div>
+
+                <a href="https://hackclub.com/"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="button button-dark">
+                    EXPLORE HACK CLUB <span>↗</span>
+                </a>
+            </div>
+        </div>
+    </article>
+
+<!-- THE SANDBOX PROJECT -->
+<article class="program-card program-pink">
+    <div class="program-number">02 / APP DEVELOPMENT</div>
+
+    <div class="program-card-content">
+        <div class="program-logo program-logo-text">
+            <img src="https://lh3.googleusercontent.com/d/1gGzuSVrmul2Pwt3h3G0X0c2I6zc0OFIn", alt="The Sandbox Project Logo">
+        </div>
+
+        <div class="program-info">
+            <h3>THE SANDBOX PROJECT</h3>
+
+            <p class="program-description">
+                Have an app idea but don't know how to code?
+                Or are you a developer looking for something to build?
+
+                The Sandbox Project pairs young Founders with student
+                Builders who code and design. Together, they turn
+                ideas into real applications.
+            </p>
+
+            <div class="program-tags">
+                <span>APP DEVELOPMENT</span>
+                <span>ENTREPRENEURSHIP</span>
+                <span>ONLINE</span>
+            </div>
+
+            <a href="https://joinsandbox.org/"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="button button-dark">
+                EXPLORE SANDBOX <span>↗</span>
+            </a>
+        </div>
+    </div>
+</article>
+
+
+</section>
+
+
+<section class="programs-suggestion section-wrap">
+    <div class="programs-suggestion-content">
+        <span class="section-index">03 — KNOW SOMETHING WE DON'T?</span>
+
+        <h2>GOT ANOTHER<br><span>THING IN MIND?</span></h2>
+
+        <p>
+            Know a cool program, community or opportunity that
+            more young makers should discover?
+            Let us know and we'll consider adding it.
+        </p>
+
+        <a href="{{ url_for('contact') }}" class="button button-dark">
+            SUGGEST A PROGRAM <span>↗</span>
+        </a>
+    </div>
+
+    <div class="programs-suggestion-doodle">✳</div>
+</section>
+
+
+<section class="closing section-wrap">
+    <span class="closing-spark">✳</span>
+    <p>LESS TALK.</p>
+    <h2>MORE<br><span>MAKING.</span></h2>
+
+    <a class="button button-dark" href="{{ url_for('contact') }}">
+        SAY HELLO <span>↗</span>
+    </a>
+</section>
+
+{% endblock %}

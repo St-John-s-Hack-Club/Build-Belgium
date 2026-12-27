@@ -600,7 +600,9 @@ def participant_login():
         supabase_url=SUPABASE_URL,
         supabase_publishable_key=SUPABASE_PUBLISHABLE_KEY
     )
-
+@app.route("/programs")
+def programs():
+    return render_template("programs.html", page="programs")
 
 @app.route("/participant")
 def participant_dashboard():
