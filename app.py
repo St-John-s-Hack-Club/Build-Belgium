@@ -32,6 +32,9 @@ def index():
 @app.route('/sitemap.xml')
 def static_from_root():
     return send_from_directory(app.static_folder, request.path[1:])
+@app.route('/favicon.png')
+def static_from_img():
+    return send_from_directory(f"{app.static_folder}/img", "favicon.png")
 
 @app.route("/about")
 def about():
