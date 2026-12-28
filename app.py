@@ -1,4 +1,4 @@
-from flask import Flask, render_template, send_from_directory, request, url_for, redirect, flash, abort, session
+from flask import Flask, render_template, send_from_directory, request, url_for, redirect, flash, abort, session, g
 from dotenv import load_dotenv
 import email_sender
 import os
@@ -13,6 +13,7 @@ from supabase_client import (
     SUPABASE_PUBLISHABLE_KEY
 )
 from werkzeug.exceptions import HTTPException
+from translations import translate
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +27,67 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=timedelta(hours=2),
     RECAPTCHA_SECRET_KEY = os.getenv("SECRET_KEY_CAP")
 )
+SUPPORTED_LANGUAGES = ("en", "fr", "nl")
+
+@app.url_value_preprocessor
+def pull_language(endpoint, values):
+    values = values or {}
+    language = values.pop("lang", None)
+    if language is not None and language not in SUPPORTED_LANGUAGES:
+        abort(404)
+    g.lang = language or "en"
+
+@app.url_defaults
+def add_language(endpoint, values):
+    language = getattr(g, "lang", "en")
+    if language != "en" and endpoint not in ("static", "static_from_root", "static_from_img"):
+        values.setdefault("lang", language)
+
+@app.context_processor
+def inject_language_helpers():
+    def language_url(language):
+        path = request.path
+        if path.startswith("/fr/") or path == "/fr":
+            path = path[3:] or "/"
+        elif path.startswith("/nl/") or path == "/nl":
+            path = path[3:] or "/"
+        if language != "en":
+            path = "/" + language + (path if path.startswith("/") else "/" + path)
+        query = request.query_string.decode("utf-8", errors="ignore")
+        return path + (("?" + query) if query else "")
+
+    path_without_language = request.path
+    for prefix in ("/fr", "/nl"):
+        if path_without_language == prefix:
+            path_without_language = "/"
+        elif path_without_language.startswith(prefix + "/"):
+            path_without_language = path_without_language[len(prefix):]
+    # Error handlers can render templates before a language was assigned
+    # (for example, for an unknown URL). Always provide a safe default.
+    language = getattr(g, "lang", "en")
+    canonical_path = path_without_language if language == "en" else "/" + language + path_without_language
+    root = request.url_root.rstrip("/")
+    return {
+        "lang": language,
+        "_": lambda text: translate(text, language),
+        "language_url": language_url,
+        "canonical_url": root + canonical_path,
+        "language_alternates": {
+            code: root + (path_without_language if code == "en" else "/" + code + path_without_language)
+            for code in SUPPORTED_LANGUAGES
+        },
+        "meta_description": translate(
+            "Build Belgium — a hackathon by teens for teens.",
+            language
+        )
+    }
+
+@app.before_request
+def detect_language_for_unmatched_routes():
+    if not hasattr(g, "lang"):
+        first_segment = request.path.strip("/").split("/", 1)[0]
+        g.lang = first_segment if first_segment in SUPPORTED_LANGUAGES else "en"
+
 @app.route("/")
 def index():
     return render_template("index.html", page="home")
@@ -678,6 +740,21 @@ def test_error(code):
         abort(404)
 
     abort(code)"""
+
+
+# Mirror every application route under /fr and /nl. Static assets remain shared.
+_existing_rules = list(app.url_map.iter_rules())
+for _rule in _existing_rules:
+    if _rule.endpoint in ("static", "static_from_root", "static_from_img"):
+        continue
+    _localized_rule = "/<lang>" + (_rule.rule if _rule.rule != "/" else "/")
+    app.add_url_rule(
+        _localized_rule,
+        endpoint=_rule.endpoint,
+        view_func=app.view_functions[_rule.endpoint],
+        methods=sorted(_rule.methods - {"HEAD", "OPTIONS"}),
+        strict_slashes=_rule.strict_slashes
+    )
 
 if __name__ == "__main__":
     debug = os.getenv("DEBUG", False)

@@ -115,22 +115,22 @@
 }) %}
 
 <section class="page-hero section-wrap compact-hero">
-    <div class="eyebrow">{{ error.eyebrow }}</div>
+    <div class="eyebrow">{{ _(error.eyebrow) }}</div>
 
     <h1>
-        {{ error.heading | safe }}
+        {{ _(error.heading) | safe }}
     </h1>
 
     <p class="page-lede">
-        {{ error.description }}
+        {{ _(error.description) }}
     </p>
 
     <p class="page-lede">
-        <em>{{ error.fun }}</em>
+        <em>{{ _(error.fun) }}</em>
     </p>
 
     <a class="button button-dark" href="{{ url_for('index') }}">
-        {{ error.button }} ↗
+        {{ _(error.button) }} ↗
     </a>
 </section>
 

@@ -1,22 +1,22 @@
 
 {% extends "base.html" %}
 
-{% block title %}Participant Login — Build Belgium{% endblock %}
+{% block title %}{{ _('Participant Login — Build Belgium') }}{% endblock %}
 
 {% block content %}
 
 <section class="signup-section section-wrap">
     <div class="signup-intro">
-        <span class="eyebrow">BUILD BELGIUM / PARTICIPANT PORTAL</span>
-        <h2>Welcome back.</h2>
-        <p>Log in to access your registration.</p>
+        <span class="eyebrow">{{ _('BUILD BELGIUM / PARTICIPANT PORTAL') }}</span>
+        <h2>{{ _('Welcome back.') }}</h2>
+        <p>{{ _('Log in to access your registration.') }}</p>
     </div>
 
     <div class="signup-card">
         <div class="signup-card-header">
             <div>
-                <span class="eyebrow">PARTICIPANT LOGIN</span>
-                <h3>Access your account.</h3>
+                <span class="eyebrow">{{ _('PARTICIPANT LOGIN') }}</span>
+                <h3>{{ _('Access your account.') }}</h3>
             </div>
         </div>
 
@@ -27,26 +27,26 @@
         <form id="login-form" class="signup-form">
             <fieldset>
                 <div class="signup-field">
-                    <label for="email">Email address</label>
+                    <label for="email">{{ _('Email address') }}</label>
                     <input type="email" id="email"
                            autocomplete="email" required>
                 </div>
 
                 <div class="signup-field">
-                    <label for="password">Password</label>
+                    <label for="password">{{ _('Password') }}</label>
                     <input type="password" id="password"
                            autocomplete="current-password" required>
                 </div>
 
                 <button type="submit" class="button" id="login-button">
-                    LOG IN
+                    {{ _('LOG IN') }}
                 </button>
             </fieldset>
         </form>
 
         <p class="signup-required-note">
-            Having trouble accessing your account?
-            <a href="{{ url_for('contact') }}">Contact us.</a>
+            {{ _('Having trouble accessing your account?') }}
+            <a href="{{ url_for('contact') }}">{{ _('Contact us.') }}</a>
         </p>
     </div>
 </section>
@@ -68,7 +68,7 @@ form.addEventListener("submit", async (event) => {
 
     errorBox.style.display = "none";
     button.disabled = true;
-    button.textContent = "LOGGING IN...";
+    button.textContent = {{ _("LOGGING IN...") | tojson }};
 
     try {
         const { data, error } = await client.auth.signInWithPassword({
@@ -79,18 +79,18 @@ form.addEventListener("submit", async (event) => {
         if (error) throw error;
 
         if (!data.session) {
-            throw new Error("Could not establish a login session.");
+            throw new Error({{ _("Could not establish a login session.") | tojson }});
         }
 
         window.location.assign("{{ url_for('participant_dashboard') }}");
 
     } catch (error) {
         errorBox.textContent =
-            "Login failed. Check your email and password, and make sure your email is verified.";
+            {{ _("Login failed. Check your email and password, and make sure your email is verified.") | tojson }};
         errorBox.style.display = "block";
 
         button.disabled = false;
-        button.textContent = "LOG IN";
+        button.textContent = {{ _("LOG IN") | tojson }};
     }
 });
 </script>

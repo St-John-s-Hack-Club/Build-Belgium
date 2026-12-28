@@ -1,21 +1,21 @@
 {% extends "base.html" %}
-{% block title %}The idea — Build Belgium{% endblock %}
+{% block title %}{{ _('The idea — Build Belgium') }}{% endblock %}
 {% block content %}
 <section class="page-hero section-wrap">
-  <div class="eyebrow"><span class="eyebrow-line"></span> THE IDEA / 01</div>
-  <h1>BUILT BY<br>TEENS<span class="period">.</span><br><span class="outline-text">FOR TEENS.</span></h1>
-  <p class="page-lede">Build Belgium is a hackathon made by teenagers who think making things is better when you do it together.</p>
+  <div class="eyebrow"><span class="eyebrow-line"></span> {{ _('THE IDEA / 01') }}</div>
+  <h1>{{ _('BUILT BY') }}<br>{{ _('TEENS') }}<span class="period">.</span><br><span class="outline-text">{{ _('FOR TEENS.') }}</span></h1>
+  <p class="page-lede">{{ _('Build Belgium is a hackathon made by teenagers who think making things is better when you do it together.') }}</p>
 </section>
 <section class="about-body section-wrap">
-  <div class="section-index">WHY WE'RE DOING THIS</div>
+  <div class="section-index">{{ _('WHY WE\'RE DOING THIS') }}</div>
   <div class="about-columns">
-    <h2>BIG IDEAS<br>DON'T HAVE<br>AN AGE LIMIT.</h2>
-    <div><p>Technology can feel like a closed club. You need the right classes, the right equipment, or years of experience before you're allowed to make something interesting.</p><p>We don't buy that. Build Belgium is about giving young people the space, time, and community to experiment. You come, we give you a problem and you make your idea comme to life.</p><p>Work with a team, learn something new, make a mess, solve a problem, and leave with something that didn't exist before.</p></div>
+    <h2>{{ _('BIG IDEAS<br>DON\'T HAVE<br>AN AGE LIMIT.')|safe }}</h2>
+    <div><p>{{ _('Technology can feel like a closed club. You need the right classes, the right equipment, or years of experience before you\'re allowed to make something interesting.') }}</p><p>{{ _('We don\'t buy that. Build Belgium is about giving young people the space, time, and community to experiment. You come, we give you a problem and you make your idea comme to life.') }}</p><p>{{ _('Work with a team, learn something new, make a mess, solve a problem, and leave with something that didn\'t exist before.') }}</p></div>
   </div>
 </section>
 <section class="manifesto section-wrap">
-  <span class="section-index">THE UNOFFICIAL RULEBOOK</span>
-  <div class="manifesto-list"><p><b>01</b> Curiosity beats experience.</p><p><b>02</b> Half-finished is better than never-started.</p><p><b>03</b> Help each other out.</p><p><b>04</b> Weird ideas are welcome.</p></div>
+  <span class="section-index">{{ _('THE UNOFFICIAL RULEBOOK') }}</span>
+  <div class="manifesto-list"><p><b>01</b> {{ _('Curiosity beats experience.') }}</p><p><b>02</b> {{ _('Half-finished is better than never-started.') }}</p><p><b>03</b> {{ _('Help each other out.') }}</p><p><b>04</b> {{ _('Weird ideas are welcome.') }}</p></div>
 </section>
-<section class="page-bottom-cta section-wrap"><h2>GOT AN IDEA?<br><span>GOOD.</span></h2><a class="button button-dark" href="{{ url_for('contact') }}">GET IN TOUCH ↗</a></section>
+<section class="page-bottom-cta section-wrap"><h2>{{ _('GOT AN IDEA?') }}<br><span>{{ _('GOOD.') }}</span></h2><a class="button button-dark" href="{{ url_for('contact') }}">{{ _('GET IN TOUCH') }} ↗</a></section>
 {% endblock %}

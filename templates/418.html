@@ -7,15 +7,15 @@
 
 <section class="page-hero section-wrap compact-hero">
 
-    <div class="eyebrow">ERROR / 418 · BREWING SYSTEM FAILURE</div>
+    <div class="eyebrow">{{ _('ERROR / 418 · BREWING SYSTEM FAILURE') }}</div>
 
     <h1>
-        I'M A<br>
-        <span class="outline-text">TEAPOT.</span>
+        {{ _('I\'M A') }}<br>
+        <span class="outline-text">{{ _('TEAPOT.') }}</span>
     </h1>
 
     <p class="page-lede">
-        You asked for coffee. Unfortunately, we're a teapot.
+        {{ _('You asked for coffee. Unfortunately, we\'re a teapot.') }}
     </p>
 
     <div style="font-size: 5rem; margin: 2rem 0;" aria-hidden="true">
@@ -23,25 +23,23 @@
     </div>
 
     <p class="page-lede">
-        According to RFC 2324, this server refuses to brew coffee
-        because it is, and always will be, a teapot.
+        {{ _('According to RFC 2324, this server refuses to brew coffee because it is, and always will be, a teapot.') }}
     </p>
 
     <p class="page-lede">
         <em>
-            Our engineers have been informed. They are currently
-            debating whether we should install a coffee machine.
+            {{ _('Our engineers have been informed. They are currently debating whether we should install a coffee machine.') }}
         </em>
     </p>
 
     <div style="margin-top: 2rem;">
         <a class="button button-dark" href="{{ url_for('index') }}">
-            BACK TO REALITY ↗
+            {{ _('BACK TO REALITY ↗') }}
         </a>
     </div>
 
     <div class="eyebrow" style="margin-top: 3rem; opacity: 0.5;">
-        HTTP 418 · SHORT AND STOUT
+        {{ _('HTTP 418 · SHORT AND STOUT') }}
     </div>
 
 </section>

@@ -1,23 +1,129 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-    <url>
-        <loc>https://buildbelgium.com/</loc>
-        <priority>1.0</priority>
-    </url>
-    <url>
-        <loc>https://buildbelgium.com/about</loc>
-        <priority>0.8</priority>
-    </url>
-    <url>
-        <loc>https://buildbelgium.com/faq</loc>
-        <priority>0.7</priority>
-    </url>
-    <url>
-        <loc>https://buildbelgium.com/contact</loc>
-        <priority>0.6</priority>
-    </url>
-    <url>
-        <loc>https://buildbelgium.com/privacy</loc>
-        <priority>0.4</priority>
-    </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://buildbelgium.com/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/fr/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/nl/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/about" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/about" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/about" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/fr/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/about" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/about" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/about" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/nl/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/about" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/about" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/about" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/faq" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/faq" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/faq" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/fr/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/faq" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/faq" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/faq" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/nl/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/faq" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/faq" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/faq" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/contact" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/contact" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/contact" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/fr/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/contact" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/contact" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/contact" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/nl/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/contact" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/contact" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/contact" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/programs</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/programs" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/programs" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/programs" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/fr/programs</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/programs" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/programs" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/programs" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/nl/programs</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/programs" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/programs" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/programs" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/signup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/signup" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/signup" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/signup" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/fr/signup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/signup" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/signup" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/signup" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/nl/signup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/signup" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/signup" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/signup" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/privacy" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/privacy" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/fr/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/privacy" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/privacy" />
+  </url>
+  <url>
+    <loc>https://buildbelgium.com/nl/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buildbelgium.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://buildbelgium.com/fr/privacy" />
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buildbelgium.com/nl/privacy" />
+  </url>
 </urlset>

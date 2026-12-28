@@ -2,48 +2,44 @@
 {% extends "base.html" %}
 {% set page = "contact" %}
 
-{% block title %}Contact Us — Build Belgium{% endblock %}
+{% block title %}{{ _('Contact Us — Build Belgium') }}{% endblock %}
 
 {% block content %}
 
 <section class="note-page">
 
     <div class="note-header">
-        <span class="note-eyebrow">GOT SOMETHING TO SAY?</span>
+        <span class="note-eyebrow">{{ _('GOT SOMETHING TO SAY?') }}</span>
         <h1>Let's talk<span class="note-dot">.</span></h1>
         <p>
-            Questions, ideas, suggestions, or just want to say hello?
-            We'd love to hear from you.
+            {{ _('Questions, ideas, suggestions, or just want to say hello? We\'d love to hear from you.') }}
         </p>
     </div>
 
     <div class="note-container">
 
         <div class="note-info">
-            <h2>Get in touch.</h2>
+            <h2>{{ _('Get in touch.') }}</h2>
             <p>
-                Build Belgium is organised by teenagers, for teenagers.
-                Whether you're interested in participating, collaborating,
-                sponsoring, or simply learning more about the event,
-                don't hesitate to contact us.
+                {{ _('Build Belgium is organised by teenagers, for teenagers. Whether you\'re interested in participating, collaborating, sponsoring, or simply learning more about the event, don\'t hesitate to contact us.') }}
             </p>
 
             <div class="note-info-bottom">
                 <span>BUILD BELGIUM</span>
-                <span>A HACKATHON BY TEENS FOR TEENS.</span>
+                <span>{{ _('A HACKATHON BY TEENS FOR TEENS.') }}</span>
             </div>
         </div>
         <div class="note-form-container">
-            <h2>Send us a note</h2>
+            <h2>{{ _('Send us a note') }}</h2>
             <p class="note-form-subtitle">
-                We'll get back to you as soon as possible.
+                {{ _('We\'ll get back to you as soon as possible.') }}
             </p>
 
             
 <form method="POST" class="note-form" id="note-form">
 
     <div class="note-field">
-        <label for="name">Your name</label>
+        <label for="name">{{ _('Your name') }}</label>
         <input type="text" id="name" name="name"
                placeholder="John Doe"
                autocomplete="name" required>
@@ -59,14 +55,14 @@
     <div class="note-field">
         <label for="subject">Subject</label>
         <input type="text" id="subject" name="subject"
-               placeholder="What's this about?" required>
+               placeholder="{{ _('What\'s this about?') }}" required>
     </div>
 
     <div class="note-field">
-        <label for="message">Your message</label>
+        <label for="message">{{ _('Your message') }}</label>
         <textarea id="message" name="message"
                   rows="6"
-                  placeholder="Write your message here..."
+                  placeholder="{{ _('Write your message here...') }}"
                   required></textarea>
     </div>
 
@@ -75,12 +71,12 @@
     </div>
 
     <button type="submit" class="note-submit">
-        Send message <span aria-hidden="true">→</span>
+        {{ _('Send message') }} <span aria-hidden="true">→</span>
     </button>
 
     <p class="note-privacy">
-        By submitting this form, you agree to our
-        <a href="{{ url_for('privacy') }}">Privacy Policy</a>.
+        {{ _('By submitting this form, you agree to our') }}
+        <a href="{{ url_for('privacy') }}">{{ _('Privacy Policy') }}</a>.
     </p>
 
 </form>

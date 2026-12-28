@@ -1,46 +1,39 @@
 {% extends "base.html" %}
-{% block title %}Programs — Build Belgium{% endblock %}
+{% block title %}{{ _('Programs — Build Belgium') }}{% endblock %}
 
 {% block content %}
 
 <section class="programs-hero section-wrap">
     <div class="eyebrow">
         <span class="eyebrow-line"></span>
-        KEEP BUILDING. KEEP EXPLORING.
+        {{ _('KEEP BUILDING. KEEP EXPLORING.') }}
     </div>
 
     <h1>
-        THERE'S<br>
-        MORE TO<br>
-        <span class="highlight-word">BUILD.</span>
+        {{ _('THERE\'S<br>')|safe }}
+        {{ _('MORE TO<br>')|safe }}
+        <span class="highlight-word">{{ _('BUILD.') }}</span>
     </h1>
 
     <p class="programs-intro">
-        Build Belgium is just the beginning.
-        Discover communities, programs and opportunities
-        for young people who love making things.
+        {{ _('Build Belgium is just the beginning. Discover communities, programs and opportunities for young people who love making things.') }}
     </p>
 
     <div class="programs-hero-bottom">
-        <span>01 / FIND YOUR NEXT THING</span>
-        <span>EXPLORE BELOW ↓</span>
+        <span>{{ _('01 / FIND YOUR NEXT THING') }}</span>
+        <span>{{ _('EXPLORE BELOW') }} ↓</span>
     </div>
 </section>
 
 
 <section class="programs-intro-section section-wrap">
-    <div class="section-index">01 — WHAT'S OUT THERE?</div>
+    <div class="section-index">{{ _('01 — WHAT\'S OUT THERE?') }}</div>
 
     <div class="programs-intro-grid">
-        <h2>ONE EVENT.<br><span>ENDLESS POSSIBILITIES.</span></h2>
+        <h2>{{ _('ONE EVENT.<br><span>ENDLESS POSSIBILITIES.</span>')|safe }}</h2>
 
         <p>
-            Whether you're into programming, hardware, entrepreneurship
-            or just experimenting with weird ideas, there's a community
-            out there for you.
-
-            We've put together a collection of programs and initiatives
-            worth checking out.
+            {{ _('Whether you\'re into programming, hardware, entrepreneurship or just experimenting with weird ideas, there\'s a community out there for you. We\'ve put together a collection of programs and initiatives worth checking out.') }}
         </p>
     </div>
 </section>
@@ -48,11 +41,11 @@
 
 <section class="programs-list section-wrap">
 
-    <div class="section-index">02 — FIND YOUR COMMUNITY</div>
+    <div class="section-index">{{ _('02 — FIND YOUR COMMUNITY') }}</div>
 
     <!-- HACK CLUB -->
     <article class="program-card program-yellow">
-        <div class="program-number">01 / COMMUNITY</div>
+        <div class="program-number">{{ _('01 / COMMUNITY') }}</div>
 
         <div class="program-card-content">
             <div class="program-logo">
@@ -67,22 +60,20 @@
                 <h3>HACK CLUB</h3>
 
                 <p class="program-description">
-                    A global community of young makers who learn
-                    to code by building projects. Find other hackers,
-                    join events and turn your ideas into reality.
+                    {{ _('A global community of young makers who learn to code by building projects. Find other hackers, join events and turn your ideas into reality.') }}
                 </p>
 
                 <div class="program-tags">
-                    <span>CODING</span>
-                    <span>HARDWARE</span>
-                    <span>COMMUNITY</span>
+                    <span>{{ _('CODING') }}</span>
+                    <span>{{ _('HARDWARE') }}</span>
+                    <span>{{ _('COMMUNITY') }}</span>
                 </div>
 
                 <a href="https://hackclub.com/"
                    target="_blank"
                    rel="noopener noreferrer"
                    class="button button-dark">
-                    EXPLORE HACK CLUB <span>↗</span>
+                    {{ _('EXPLORE HACK CLUB') }} <span>↗</span>
                 </a>
             </div>
         </div>
@@ -90,7 +81,7 @@
 
 <!-- THE SANDBOX PROJECT -->
 <article class="program-card program-pink">
-    <div class="program-number">02 / APP DEVELOPMENT</div>
+    <div class="program-number">02 / {{ _('APP DEVELOPMENT') }}</div>
 
     <div class="program-card-content">
         <div class="program-logo program-logo-text">
@@ -101,25 +92,20 @@
             <h3>THE SANDBOX PROJECT</h3>
 
             <p class="program-description">
-                Have an app idea but don't know how to code?
-                Or are you a developer looking for something to build?
-
-                The Sandbox Project pairs young Founders with student
-                Builders who code and design. Together, they turn
-                ideas into real applications.
+                {{ _('Have an app idea but don\'t know how to code? Or are you a developer looking for something to build? The Sandbox Project pairs young Founders with student Builders who code and design. Together, they turn ideas into real applications.') }}
             </p>
 
             <div class="program-tags">
-                <span>APP DEVELOPMENT</span>
-                <span>ENTREPRENEURSHIP</span>
-                <span>ONLINE</span>
+                <span>{{ _('APP DEVELOPMENT') }}</span>
+                <span>{{ _('ENTREPRENEURSHIP') }}</span>
+                <span>{{ _('ONLINE') }}</span>
             </div>
 
             <a href="https://joinsandbox.org/"
                target="_blank"
                rel="noopener noreferrer"
                class="button button-dark">
-                EXPLORE SANDBOX <span>↗</span>
+                {{ _('EXPLORE SANDBOX') }} <span>↗</span>
             </a>
         </div>
     </div>
@@ -131,18 +117,16 @@
 
 <section class="programs-suggestion section-wrap">
     <div class="programs-suggestion-content">
-        <span class="section-index">03 — KNOW SOMETHING WE DON'T?</span>
+        <span class="section-index">{{ _('03 — KNOW SOMETHING WE DON\'T?') }}</span>
 
-        <h2>GOT ANOTHER<br><span>THING IN MIND?</span></h2>
+        <h2>{{ _('GOT ANOTHER<br><span>THING IN MIND?</span>')|safe }}</h2>
 
         <p>
-            Know a cool program, community or opportunity that
-            more young makers should discover?
-            Let us know and we'll consider adding it.
+            {{ _('Know a cool program, community or opportunity that more young makers should discover? Let us know and we\'ll consider adding it.') }}
         </p>
 
         <a href="{{ url_for('contact') }}" class="button button-dark">
-            SUGGEST A PROGRAM <span>↗</span>
+            {{ _('SUGGEST A PROGRAM') }} <span>↗</span>
         </a>
     </div>
 
@@ -152,11 +136,11 @@
 
 <section class="closing section-wrap">
     <span class="closing-spark">✳</span>
-    <p>LESS TALK.</p>
+    <p>{{ _('LESS TALK.') }}</p>
     <h2>MORE<br><span>MAKING.</span></h2>
 
     <a class="button button-dark" href="{{ url_for('contact') }}">
-        SAY HELLO <span>↗</span>
+        {{ _('SAY HELLO') }} <span>↗</span>
     </a>
 </section>
 

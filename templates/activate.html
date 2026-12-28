@@ -1,18 +1,17 @@
 
 {% extends "base.html" %}
 
-{% block title %}Activate Account — Build Belgium{% endblock %}
+{% block title %}{{ _('Activate Account — Build Belgium') }}{% endblock %}
 
 {% block content %}
 
 <section class="signup-section section-wrap">
 
     <div class="signup-intro">
-        <span class="eyebrow">BUILD BELGIUM / ACCOUNT ACTIVATION</span>
-        <h2>One last step.</h2>
+        <span class="eyebrow">{{ _('BUILD BELGIUM / ACCOUNT ACTIVATION') }}</span>
+        <h2>{{ _('One last step.') }}</h2>
         <p>
-            Your registration has been received.
-            Choose a password to activate your account.
+            {{ _('Your registration has been received. Choose a password to activate your account.') }}
         </p>
     </div>
 
@@ -20,8 +19,8 @@
 
         <div class="signup-card-header">
             <div>
-                <span class="eyebrow">ACCOUNT SETUP</span>
-                <h3>Create your password.</h3>
+                <span class="eyebrow">{{ _('ACCOUNT SETUP') }}</span>
+                <h3>{{ _('Create your password.') }}</h3>
             </div>
         </div>
 
@@ -33,16 +32,15 @@
         <div id="activation-success"
              role="status"
              style="display:none; margin-bottom:20px;">
-            <h3>You're all set!</h3>
+            <h3>{{ _('You\'re all set!') }}</h3>
             <p>
-                Your account has been activated and your password
-                has been saved.
+                {{ _('Your account has been activated and your password has been saved.') }}
             </p>
             <p>
-                Your registration is now awaiting organizer review.
+                {{ _('Your registration is now awaiting organizer review.') }}
             </p>
             <a href="{{ url_for('index') }}" class="button">
-                BACK TO HOME
+                {{ _('BACK TO HOME') }}
             </a>
         </div>
 
@@ -51,21 +49,21 @@
             <fieldset id="activation-fields">
 
                 <div class="signup-field">
-                    <label for="password">New password *</label>
+                    <label for="password">{{ _('New password *') }}</label>
                     <input
                         type="password"
                         id="password"
                         name="password"
                         minlength="8"
                         autocomplete="new-password"
-                        placeholder="At least 8 characters"
+                        placeholder="{{ _('At least 8 characters') }}"
                         required
                     >
                 </div>
 
                 <div class="signup-field">
                     <label for="confirm-password">
-                        Confirm password *
+                        {{ _('Confirm password *') }}
                     </label>
                     <input
                         type="password"
@@ -73,13 +71,13 @@
                         name="confirm-password"
                         minlength="8"
                         autocomplete="new-password"
-                        placeholder="Enter your password again"
+                        placeholder="{{ _('Enter your password again') }}"
                         required
                     >
                 </div>
 
                 <button type="submit" class="button" id="activate-button">
-                    ACTIVATE ACCOUNT
+                    {{ _('ACTIVATE ACCOUNT') }}
                 </button>
 
             </fieldset>
@@ -123,17 +121,17 @@ form.addEventListener("submit", async function(event) {
         document.getElementById("confirm-password").value;
 
     if (password.length < 8) {
-        showError("Your password must contain at least 8 characters.");
+        showError({{ _("Your password must contain at least 8 characters.") | tojson }});
         return;
     }
 
     if (password !== confirmation) {
-        showError("The passwords do not match.");
+        showError({{ _("The passwords do not match.") | tojson }});
         return;
     }
 
     button.disabled = true;
-    button.textContent = "ACTIVATING...";
+    button.textContent = {{ _("ACTIVATING...") | tojson }};
 
     try {
 
@@ -147,8 +145,7 @@ form.addEventListener("submit", async function(event) {
 
         if (!sessionData.session) {
             throw new Error(
-                "Your invitation link is invalid or has expired. " +
-                "Please contact the Build Belgium team."
+                {{ _("Your invitation link is invalid or has expired. Please contact the Build Belgium team.") | tojson }}
             );
         }
 
@@ -168,10 +165,10 @@ form.addEventListener("submit", async function(event) {
 
     } catch (error) {
 
-        showError(error.message || "Something went wrong.");
+        showError(error.message || {{ _("Something went wrong.") | tojson }});
 
         button.disabled = false;
-        button.textContent = "ACTIVATE ACCOUNT";
+        button.textContent = {{ _("ACTIVATE ACCOUNT") | tojson }};
 
     }
 

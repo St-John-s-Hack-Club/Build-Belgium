@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}My Registration — Build Belgium{% endblock %}
+{% block title %}{{ _('My Registration — Build Belgium') }}{% endblock %}
 
 {% block content %}
 
@@ -8,13 +8,13 @@
 
     <div class="participant-welcome">
         <div>
-            <span class="eyebrow">BUILD BELGIUM / PARTICIPANT PORTAL</span>
-            <h1>Welcome, <span id="participant-name">...</span></h1>
-            <p>Manage your Build Belgium registration.</p>
+            <span class="eyebrow">{{ _('BUILD BELGIUM / PARTICIPANT PORTAL') }}</span>
+            <h1>{{ _('Welcome,') }} <span id="participant-name">...</span></h1>
+            <p>{{ _('Manage your Build Belgium registration.') }}</p>
         </div>
 
         <button id="logout-button" class="button button-secondary">
-            LOG OUT
+            {{ _('LOG OUT') }}
         </button>
     </div>
 
@@ -25,81 +25,81 @@
 
         <div class="participant-status-panel">
             <div>
-                <span class="eyebrow">REGISTRATION STATUS</span>
-                <h2>Your application</h2>
-                <p>Here's the latest status of your registration.</p>
+                <span class="eyebrow">{{ _('REGISTRATION STATUS') }}</span>
+                <h2>{{ _('Your application') }}</h2>
+                <p>{{ _('Here\'s the latest status of your registration.') }}</p>
             </div>
 
             <span id="registration-status" class="participant-status">
-                Loading...
+                {{ _('Loading...') }}
             </span>
         </div>
 
         <div class="participant-section-heading">
             <div>
-                <span class="eyebrow">01 / YOUR DETAILS</span>
-                <h2>Getting to know you.</h2>
+                <span class="eyebrow">{{ _('01 / YOUR DETAILS') }}</span>
+                <h2>{{ _('Getting to know you.') }}</h2>
             </div>
         </div>
 
         <div class="participant-details-grid">
 
             <article class="participant-info-card participant-card-yellow">
-                <span class="participant-card-label">01 / IDENTITY</span>
-                <h3>Personal information</h3>
+                <span class="participant-card-label">{{ _('01 / IDENTITY') }}</span>
+                <h3>{{ _('Personal information') }}</h3>
 
                 <div class="participant-info-item">
-                    <label>Full name</label>
+                    <label>{{ _('Full name') }}</label>
                     <p id="fullname"></p>
                 </div>
 
                 <div class="participant-info-item">
-                    <label>Age</label>
+                    <label>{{ _('Age') }}</label>
                     <p id="age"></p>
                 </div>
 
                 <div class="participant-info-item">
-                    <label>School</label>
+                    <label>{{ _('School') }}</label>
                     <p id="school"></p>
                 </div>
             </article>
 
             <article class="participant-info-card participant-card-blue">
-                <span class="participant-card-label">02 / PREFERENCES</span>
-                <h3>Your interests</h3>
+                <span class="participant-card-label">{{ _('02 / PREFERENCES') }}</span>
+                <h3>{{ _('Your interests') }}</h3>
 
                 <div class="participant-info-item">
-                    <label>Preferred language</label>
+                    <label>{{ _('Preferred language') }}</label>
                     <p id="lang"></p>
                 </div>
 
                 <div class="participant-info-item">
-                    <label>Main interest</label>
+                    <label>{{ _('Main interest') }}</label>
                     <p id="experience"></p>
                 </div>
             </article>
 
             <article class="participant-info-card participant-card-mint">
-                <span class="participant-card-label">03 / TEAMWORK</span>
-                <h3>Team preferences</h3>
+                <span class="participant-card-label">{{ _('03 / TEAMWORK') }}</span>
+                <h3>{{ _('Team preferences') }}</h3>
 
                 <div class="participant-info-item">
-                    <label>People you know</label>
+                    <label>{{ _('People you know') }}</label>
                     <p id="attending_friends"></p>
                 </div>
 
                 <div class="participant-info-item">
-                    <label>Preferred teammates</label>
+                    <label>{{ _('Preferred teammates') }}</label>
                     <p id="team_preferences"></p>
                 </div>
             </article>
 
             <article class="participant-info-card participant-card-lilac">
-                <span class="participant-card-label">04 / EXTRA</span>
-                <h3>Anything else?</h3>
+                <span class="participant-card-label">{{ _('04 / EXTRA') }}</span>
+                <h3>{{ _('Anything else?') }}</h3>
 
                 <div class="participant-info-item">
-                    <label>Additional comments</label>
+                    <label>{{ _('Additional comments') }}</label>
                     <p id="comments"></p>
                 </div>
             </article>
@@ -108,16 +108,15 @@
 
         <div class="participant-footer">
             <div>
-                <span class="eyebrow">NEED TO CHANGE SOMETHING?</span>
-                <h3>Your registration, your information.</h3>
+                <span class="eyebrow">{{ _('NEED TO CHANGE SOMETHING?') }}</span>
+                <h3>{{ _('Your registration, your information.') }}</h3>
                 <p>
-                    If you need to change your registration details,
-                    contact the Build Belgium team.
+                    {{ _('If you need to change your registration details, contact the Build Belgium team.') }}
                 </p>
             </div>
 
             <a href="{{ url_for('contact') }}" class="button button-secondary">
-                CONTACT US →
+                {{ _('CONTACT US →') }}
             </a>
         </div>
 
@@ -143,10 +142,10 @@ const languageNames = {
 };
 
 const statusNames = {
-    pending_review: "Awaiting review",
-    approved: "Approved",
-    rejected: "Not approved",
-    waitlisted: "Waitlisted"
+    pending_review: {{ _("Awaiting review") | tojson }},
+    approved: {{ _("Approved") | tojson }},
+    rejected: {{ _("Not approved") | tojson }},
+    waitlisted: {{ _("Waitlisted") | tojson }}
 };
 
 function showError(message) {
@@ -197,29 +196,29 @@ async function loadDashboard() {
             registration.age;
 
         document.getElementById("school").textContent =
-            registration.school || "Not provided";
+            registration.school || {{ _("Not provided") | tojson }};
 
         document.getElementById("lang").textContent =
             languageNames[registration.lang] || registration.lang;
 
         document.getElementById("experience").textContent =
-            registration.experience || "Not provided";
+            registration.experience || {{ _("Not provided") | tojson }};
 
         document.getElementById("attending_friends").textContent =
-            registration.attending_friends || "Not provided";
+            registration.attending_friends || {{ _("Not provided") | tojson }};
 
         document.getElementById("team_preferences").textContent =
-            registration.team_preferences || "Not provided";
+            registration.team_preferences || {{ _("Not provided") | tojson }};
 
         document.getElementById("comments").textContent =
-            registration.comments || "Not provided";
+            registration.comments || {{ _("Not provided") | tojson }};
 
         content.style.display = "block";
 
     } catch (error) {
         console.error(error);
         showError(
-            "We could not load your registration. Please try again or contact us."
+            {{ _("We could not load your registration. Please try again or contact us.") | tojson }}
         );
     }
 }
@@ -230,7 +229,7 @@ document.getElementById("logout-button").addEventListener(
         const { error } = await client.auth.signOut();
 
         if (error) {
-            showError("Could not log out. Please try again.");
+            showError({{ _("Could not log out. Please try again.") | tojson }});
             return;
         }
 

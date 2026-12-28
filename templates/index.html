@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Build Belgium — Make something real.{% endblock %}
+{% block title %}{{ _('Build Belgium — Make something real.') }}{% endblock %}
 {% block content %}
 <section class="hero section-wrap">
   <div class="hero-copy">
-    <div class="eyebrow"><span class="eyebrow-line"></span> NOT YOUR AVERAGE SCHOOL PROJECT</div>
-    <h1>HAVE AN<br>IDEA? <span class="highlight-word">BUILD</span><br>THE THING<span class="period">.</span></h1>
-    <p class="hero-intro">A hackathon by teens, for teens. One place, a bunch of curious minds, and a whole lot of things waiting to be made.</p>
+    <div class="eyebrow"><span class="eyebrow-line"></span> {{ _('NOT YOUR AVERAGE SCHOOL PROJECT') }}</div>
+    <h1>{{ _('HAVE AN') }}<br>{{ _('IDEA? ') }}<span class="highlight-word">{{ _('BUILD') }}</span><br>{{ _('THE THING') }}<span class="period">.</span></h1>
+    <p class="hero-intro">{{ _('A hackathon by teens, for teens. One place, a bunch of curious minds, and a whole lot of things waiting to be made.') }}</p>
     <div class="hero-actions">
-      <a class="button button-dark" href="{{ url_for('about') }}">WHAT'S THIS ABOUT? <span>↗</span></a>
-      <span class="small-note">NO EXPERIENCE NEEDED.<br>JUST BRING YOUR CURIOSITY.</span>
+      <a class="button button-dark" href="{{ url_for('about') }}">{{ _('WHAT\'S THIS ABOUT?') }} <span>↗</span></a>
+      <span class="small-note">{{ _('NO EXPERIENCE NEEDED.') }}<br>{{ _('JUST BRING YOUR CURIOSITY.') }}</span>
     </div>
   </div>
   <div class="hero-art" aria-label="Playful illustration of a laptop and creative project ideas">
     <div class="art-sun"></div>
-    <div class="art-label label-top">IDEAS WELCOME</div>
+    <div class="art-label label-top">{{ _('IDEAS WELCOME') }}</div>
     <div class="art-star">✳</div>
     <div class="laptop">
       <div class="laptop-screen">
@@ -25,27 +25,27 @@
     </div>
     <div class="art-spark spark-one">✦</div>
     <div class="art-spark spark-two">✳</div>
-    <div class="art-label label-bottom">MAKE IT HAPPEN ↗</div>
+    <div class="art-label label-bottom">{{ _('MAKE IT HAPPEN') }} ↗</div>
     <div class="art-tape"></div>
   </div>
-  <div class="hero-bottomline"><span>01 / THE FIRST EDITION</span><span>SCROLL TO EXPLORE ↓</span></div>
+  <div class="hero-bottomline"><span>{{ _('01 / THE FIRST EDITION') }}</span><span>{{ _('SCROLL TO EXPLORE') }} ↓</span></div>
 </section>
 
 <section class="ticker" aria-label="Event themes">
   <div class="ticker-track">
     <div class="ticker-group">
-      <span>MAKE</span><b>✳</b><span>LEARN</span><b>✳</b><span>COLLABORATE</span><b>✳</b><span>BREAK THINGS</span><b>✳</b>
+      <span>MAKE</span><b>✳</b><span>LEARN</span><b>✳</b><span>{{ _('COLLABORATE') }}</span><b>✳</b><span>{{ _('BREAK THINGS') }}</span><b>✳</b>
     </div>
   </div>
 </section>
 
 <section class="intro-section section-wrap">
-  <div class="section-index">01 — THE SHORT VERSION</div>
+  <div class="section-index">{{ _('01 — THE SHORT VERSION') }}</div>
   <div class="intro-content">
-    <h2>YOU DON'T NEED<br>TO BE AN <span>EXPERT.</span></h2>
+    <h2>{{ _('YOU DON\'T NEED') }}<br>{{ _('TO BE AN ') }}<span>{{ _('EXPERT.') }}</span></h2>
     <div class="intro-aside">
-      <p>Build Belgium is a student-organised hackathon where teenagers get together to turn ideas into projects. Code, hardware, design, games, weird experiments — it's all fair game.</p>
-      <a class="text-link" href="{{ url_for('about') }}">GET THE FULL STORY <span>↗</span></a>
+      <p>{{ _('Build Belgium is a student-organised hackathon where teenagers get together to turn ideas into projects. Code, hardware, design, games, weird experiments — it\'s all fair game.') }}</p>
+      <a class="text-link" href="{{ url_for('about') }}">{{ _('GET THE FULL STORY') }} <span>↗</span></a>
     </div>
   </div>
 </section>
@@ -53,53 +53,49 @@
 <section class="feature-grid section-wrap">
   <article class="feature-card feature-yellow">
     <span class="card-number">01</span><span class="card-icon">✳</span>
-    <h3>MAKE<br>STUFF.</h3>
-    <p>Build something you can show, play, test, or be ridiculously proud of.</p>
+    <h3>{{ _('MAKE<br>STUFF.')|safe }}</h3>
+    <p>{{ _('Build something you can show, play, test, or be ridiculously proud of.') }}</p>
     <span class="card-doodle">↘</span>
   </article>
   <article class="feature-card feature-pink">
     <span class="card-number">02</span><span class="card-icon">⌘</span>
-    <h3>MEET YOUR<br>PEOPLE.</h3>
-    <p>Find teammates, swap ideas, and learn from other young makers.</p>
+    <h3>{{ _('MEET YOUR<br>PEOPLE.')|safe }}</h3>
+    <p>{{ _('Find teammates, swap ideas, and learn from other young makers.') }}</p>
     <span class="card-doodle">✦</span>
   </article>
   <article class="feature-card feature-blue">
     <span class="card-number">03</span><span class="card-icon">↗</span>
-    <h3>TRY<br>THINGS.</h3>
-    <p> Never written a line of code? Start here.</p>
+    <h3>{{ _('TRY<br>THINGS.')|safe }}</h3>
+    <p> {{ _('Never written a line of code? Start here.') }}</p>
     <span class="card-doodle">!</span>
   </article>
 </section>
 <section class="sponsors-section section-wrap">
-  <div class="section-index">OUR SPONSORS</div>
+  <div class="section-index">{{ _('OUR SPONSORS') }}</div>
 
   <div class="sponsors-heading">
-    <h2>BUILT WITH<br><span>A LITTLE HELP.</span></h2>
+    <h2>{{ _('BUILT WITH<br><span>A LITTLE HELP.</span>')|safe }}</h2>
     <p>
-  Great things happen when people support young makers.
-  We're looking for organisations who want to help turn
-  ambitious ideas into reality.
+  {{ _('Great things happen when people support young makers. We\'re looking for organisations who want to help turn ambitious ideas into reality.') }}
 </p>
   </div>
 
 <div class="sponsors-grid">
   <p class="no-sponsors">
-    THIS SPACE IS WAITING FOR YOU. <span>✳</span><br>
-    <a href="{{ url_for('contact') }}">BECOME OUR FIRST SPONSOR ↗</a>
+    {{ _('THIS SPACE IS WAITING FOR YOU.') }} <span>✳</span><br>
+    <a href="{{ url_for('contact') }}">{{ _('BECOME OUR FIRST SPONSOR') }} ↗</a>
   </p>
   </div>
 </section>
 <section class="donate-section section-wrap">
   <div class="donate-content">
     <div class="donate-text">
-      <span class="donate-label">SMALL CONTRIBUTION. BIG IMPACT.</span>
-      <h3>HELP MAKE<br>THINGS HAPPEN.</h3>
+      <span class="donate-label">{{ _('SMALL CONTRIBUTION. BIG IMPACT.') }}</span>
+      <h3>{{ _('HELP MAKE<br>THINGS HAPPEN.')|safe }}</h3>
 <p>
-  Can't sponsor the event? You can still help us bring young
-  makers together. Every contribution helps make Build Belgium
-  possible, securely through Hack Club Bank.
+  {{ _('Can\'t sponsor the event? You can still help us bring young makers together. Every contribution helps make Build Belgium possible, securely through Hack Club Bank.') }}
 </p>
-      <span class="donate-note">EVERY LITTLE BIT COUNTS. ✳</span>
+      <span class="donate-note">{{ _('EVERY LITTLE BIT COUNTS.') }} ✳</span>
     </div>
 
     <div class="donate-frame">
@@ -121,13 +117,13 @@
 </section>
 
 <section class="date-band section-wrap">
-  <div class="date-band-left"><span class="section-index">02 — SAVE THE MONTH</span><h2>SEE YOU IN<br><span>MARCH.</span></h2></div>
-  <div class="date-band-right"><div class="date-stamp">2027<br><small>FIRST EDITION</small></div><p>We'll see you on the 6th and 7th of March.</p><a class="button button-light" href="{{ url_for('contact') }}">STAY IN THE LOOP <span>↗</span></a></div>
+  <div class="date-band-left"><span class="section-index">{{ _('02 — SAVE THE MONTH') }}</span><h2>{{ _('SEE YOU IN') }}<br><span>MARCH.</span></h2></div>
+  <div class="date-band-right"><div class="date-stamp">2027<br><small>FIRST EDITION</small></div><p>{{ _('We\'ll see you on the 6th and 7th of March.') }}</p><a class="button button-light" href="{{ url_for('contact') }}">STAY IN THE LOOP <span>↗</span></a></div>
 </section>
 
 <section class="closing section-wrap">
   <span class="closing-spark">✳</span>
-  <p>LESS TALK.</p><h2>MORE<br><span>MAKING.</span></h2>
-  <a class="button button-dark" href="{{ url_for('contact') }}">SAY HELLO <span>↗</span></a>
+  <p>{{ _('LESS TALK.') }}</p><h2>MORE<br><span>MAKING.</span></h2>
+  <a class="button button-dark" href="{{ url_for('contact') }}">{{ _('SAY HELLO') }} <span>↗</span></a>
 </section>
 {% endblock %}

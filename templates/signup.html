@@ -2,36 +2,34 @@
 {% extends "base.html" %}
 {% set page = "signup" %}
 
-{% block title %}Sign Up — Build Belgium{% endblock %}
+{% block title %}{{ _('Sign Up — Build Belgium') }}{% endblock %}
 
 {% block content %}
 
 <section class="signup-hero section-wrap">
     <div class="signup-hero-content">
-        <span class="eyebrow">BUILD BELGIUM / REGISTRATION</span>
+        <span class="eyebrow">{{ _('BUILD BELGIUM / REGISTRATION') }}</span>
 
         <h1>
-            Ready to<br>
-            <span class="signup-highlight">build something?</span>
+            {{ _('Ready to') }}<br>
+            <span class="signup-highlight">{{ _('build something?') }}</span>
         </h1>
 
         <p class="page-lede">
-            Join us for a hackathon by teens, for teens.
-            Meet other makers, learn new skills, and turn
-            your ideas into something real.
+            {{ _('Join us for a hackathon by teens, for teens. Meet other makers, learn new skills, and turn your ideas into something real.') }}
         </p>
 
         <div class="signup-status">
             <span class="status-dot"></span>
-            REGISTRATION OPEN
+            {{ _('REGISTRATION OPEN') }}
         </div>
     </div>
 
     <div class="signup-side-note">
-        <span class="section-index">01 / YOUR NEXT ADVENTURE</span>
+        <span class="section-index">{{ _('01 / YOUR NEXT ADVENTURE') }}</span>
         <p>
-            No experience required.<br>
-            Just curiosity and a willingness to build.
+            {{ _('No experience required.') }}<br>
+            {{ _('Just curiosity and a willingness to build.') }}
         </p>
     </div>
 </section>
@@ -40,10 +38,10 @@
 <section class="signup-section section-wrap">
 
     <div class="signup-intro">
-        <span class="eyebrow">02 / GET INVOLVED</span>
-        <h2>Save your spot.</h2>
+        <span class="eyebrow">{{ _('02 / GET INVOLVED') }}</span>
+        <h2>{{ _('Save your spot.') }}</h2>
         <p>
-            We have an automated system :). We are still accepting people manually, so check your emails for a confirmation from us.
+            {{ _('We have an automated system :). We are still accepting people manually, so check your emails for a confirmation from us.') }}
         </p>
     </div>
 
@@ -51,8 +49,8 @@
 
         <div class="signup-card-header">
             <div>
-                <span class="eyebrow">PARTICIPANT REGISTRATION</span>
-                <h3>Let's get to know you.</h3>
+                <span class="eyebrow">{{ _('PARTICIPANT REGISTRATION') }}</span>
+                <h3>{{ _('Let\'s get to know you.') }}</h3>
             </div>
         </div>
 
@@ -63,12 +61,12 @@
             <fieldset>
 
                 <div class="signup-field">
-                    <label for="fullname">Full name *</label>
+                    <label for="fullname">{{ _('Full name *') }}</label>
                     <input
                         type="text"
                         id="fullname"
                         name="fullname"
-                        placeholder="Your first and last name"
+                        placeholder="{{ _('Your first and last name') }}"
                         required
                     >
                 </div>
@@ -76,7 +74,7 @@
                 <div class="signup-grid">
 
                     <div class="signup-field">
-                        <label for="email">Email address *</label>
+                        <label for="email">{{ _('Email address *') }}</label>
                         <input
                             type="email"
                             id="email"
@@ -94,7 +92,7 @@
                             name="age"
                             min="13"
                             max="18"
-                            placeholder="Your age"
+                            placeholder="{{ _('Your age') }}"
                             required
                         >
                     </div>
@@ -107,107 +105,100 @@
                         type="text"
                         id="school"
                         name="school"
-                        placeholder="Where do you study?"
+                        placeholder="{{ _('Where do you study?') }}"
                     >
                 </div>
                 <div class="signup-field">
-    <label for="lang">Preferred communication language *</label>
+    <label for="lang">{{ _('Preferred communication language *') }}</label>
     <select id="lang" name="lang" required>
-        <option value="en" selected>English</option>
-        <option value="fr">Français</option>
-        <option value="nl">Nederlands</option>
+        <option value="en" {{ "selected" if lang == "en" else "" }}>English</option>
+        <option value="fr" {{ "selected" if lang == "fr" else "" }}>Français</option>
+        <option value="nl" {{ "selected" if lang == "nl" else "" }}>Nederlands</option>
     </select>
 </div>
 
                 <div class="signup-field">
                     <label for="experience">
-                        What are you interested in?
+                        {{ _('What are you interested in?') }}
                     </label>
 
                     <select id="experience" name="experience">
                         <option value="" selected>
-                            Choose your main interest
+                            {{ _('Choose your main interest') }}
                         </option>
-                        <option value="programming">Programming</option>
-                        <option value="hardware">Hardware & electronics</option>
-                        <option value="design">Design & creativity</option>
-                        <option value="games">Game development</option>
-                        <option value="other">Something else</option>
+                        <option value="programming">{{ _('Programming') }}</option>
+                        <option value="hardware">{{ _('Hardware & electronics') }}</option>
+                        <option value="design">{{ _('Design & creativity') }}</option>
+                        <option value="games">{{ _('Game development') }}</option>
+                        <option value="other">{{ _('Something else') }}</option>
                     </select>
                 </div>
 
                 <div class="signup-divider">
-                    <span class="eyebrow">TEAM PREFERENCES</span>
+                    <span class="eyebrow">{{ _('TEAM PREFERENCES') }}</span>
                     <p>
-                        We'll be organising teams ourselves,
-                        but we'd love to know who you'd like
-                        to work with!
+                        {{ _('We\'ll be organising teams ourselves, but we\'d love to know who you\'d like to work with!') }}
                     </p>
                 </div>
 
                 <div class="signup-field">
                     <label for="attending_friends">
-                        Do you know anyone else attending?
+                        {{ _('Do you know anyone else attending?') }}
                     </label>
 
                     <textarea
                         id="attending_friends"
                         name="attending_friends"
                         rows="3"
-                        placeholder="Names of people you know (optional)..."
+                        placeholder="{{ _('Names of people you know (optional)...') }}"
                     ></textarea>
 
                     <small>
-                        Let us know if you already know someone
-                        who is planning to attend.
+                        {{ _('Let us know if you already know someone who is planning to attend.') }}
                     </small>
                 </div>
 
                 <div class="signup-field">
                     <label for="team_preferences">
-                        Is there anyone you'd particularly like
-                        to be teamed up with?
+                        {{ _('Is there anyone you\'d particularly like to be teamed up with?') }}
                     </label>
 
                     <textarea
                         id="team_preferences"
                         name="team_preferences"
                         rows="3"
-                        placeholder="Names of people you'd like to work with..."
+                        placeholder="{{ _('Names of people you\'d like to work with...') }}"
                     ></textarea>
 
                     <small>
-                        This is entirely optional. We'll do our
-                        best to consider your preferences when
-                        creating teams, but we can't guarantee
-                        specific team assignments.
+                        {{ _('This is entirely optional. We\'ll do our best to consider your preferences when creating teams, but we can\'t guarantee specific team assignments.') }}
                     </small>
                 </div>
 
                 <div class="signup-divider">
-                    <span class="eyebrow">ALMOST THERE</span>
+                    <span class="eyebrow">{{ _('ALMOST THERE') }}</span>
                 </div>
 
                 <div class="signup-field">
                     <label for="comments">
-                        Anything else we should know?
+                        {{ _('Anything else we should know?') }}
                     </label>
 
                     <textarea
                         id="comments"
                         name="comments"
                         rows="4"
-                        placeholder="Optional comments..."
+                        placeholder="{{ _('Optional comments...') }}"
                     ></textarea>
                 </div>
                 <div class="g-recaptcha"
                     data-sitekey="6LdCxUIuAAAAAMmBuQQzClClhttPqcW0VG3sA3-X">
                 </div>
                 <div>
-                    <small>By signing up, you agree to our <a href="{{ url_for('privacy') }}">Privacy Policy</a>.</small>
+                    <small>{{ _('By signing up, you agree to our') }} <a href="{{ url_for('privacy') }}">{{ _('Privacy Policy') }}</a>.</small>
                 </div>
                 <button type="submit" class="button">
-                    Register
+                    {{ _('Register') }}
                 </button>
                 
             </fieldset>
@@ -215,7 +206,7 @@
         </form>
 
         <p class="signup-required-note">
-            * Required fields.
+            {{ _('* Required fields.') }}
         </p>
 
     </div>
@@ -223,14 +214,14 @@
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
 <section class="signup-bottom section-wrap">
-    <span class="eyebrow">03 / STAY IN THE LOOP</span>
-    <h2>Good things take time.</h2>
+    <span class="eyebrow">{{ _('03 / STAY IN THE LOOP') }}</span>
+    <h2>{{ _('Good things take time.') }}</h2>
     <p>
-        Follow our announcements to get more info.
+        {{ _('Follow our announcements to get more info.') }}
     </p>
 
     <a href="{{ url_for('contact') }}" class="button button-secondary">
-        GET IN TOUCH →
+        {{ _('GET IN TOUCH →') }}
     </a>
 </section>
 
