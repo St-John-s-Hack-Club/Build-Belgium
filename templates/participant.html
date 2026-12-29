@@ -104,6 +104,18 @@
                 </div>
             </article>
 
+            <article class="participant-info-card participant-card-blue">
+                <span class="participant-card-label">{{ _('05 / TECHNICAL INFORMATION') }}</span>
+                <h3>{{ _('Technical') }}</h3>
+                <div class="participant-info-item">
+                    <label>{{ _('Participant ID') }}</label>
+                    <p id="user_id"></p>
+                    <p>{{ _('Please include all above information if you contact us. Please do not share them with anyone except us.') }}</p>
+                </div>
+                
+                
+            </article>
+
         </div>
 
         <div class="participant-footer">
@@ -176,7 +188,8 @@ async function loadDashboard() {
                 attending_friends,
                 team_preferences,
                 comments,
-                status
+                status,
+                user_id
             `)
             .eq("user_id", sessionData.session.user.id)
             .single();
@@ -212,6 +225,9 @@ async function loadDashboard() {
 
         document.getElementById("comments").textContent =
             registration.comments || {{ _("Not provided") | tojson }};
+            
+        document.getElementById("user_id").textContent =
+            registration.user_id;
 
         content.style.display = "block";
 

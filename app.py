@@ -13,7 +13,7 @@ from supabase_client import (
     SUPABASE_PUBLISHABLE_KEY
 )
 from werkzeug.exceptions import HTTPException
-from translations import translate
+from translation import translate
 
 logger = logging.getLogger(__name__)
 
