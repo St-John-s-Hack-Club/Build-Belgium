@@ -1,0 +1,178 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ _('Activate Parent Account — Build Belgium') }}{% endblock %}
+
+{% block content %}
+
+<section class="signup-section section-wrap">
+
+    <div class="signup-intro">
+        <span class="eyebrow">{{ _('BUILD BELGIUM / PARENT ACCOUNT ACTIVATION') }}</span>
+        <h2>{{ _('Welcome to Build Belgium.') }}</h2>
+        <p>
+            {{ _('You have been invited to create a parent or guardian account. Set your password to continue.') }}
+        </p>
+    </div>
+
+    <div class="signup-card">
+
+        <div class="signup-card-header">
+            <div>
+                <span class="eyebrow">{{ _('PARENT ACCOUNT SETUP') }}</span>
+                <h3>{{ _('Create your password.') }}</h3>
+            </div>
+        </div>
+
+        <div id="activation-error"
+             role="alert"
+             style="display:none; color:#c0392b; margin-bottom:20px;">
+        </div>
+
+        <div id="activation-success"
+             role="status"
+             style="display:none; margin-bottom:20px;">
+            <h3>{{ _('Your account is ready!') }}</h3>
+            <p>
+                {{ _('Your parent or guardian account has been activated.') }}
+            </p>
+            <a href="{{ url_for('parent_login') }}" class="button">
+                {{ _('GO TO PARENT LOGIN') }}
+            </a>
+        </div>
+
+        <form id="activation-form" class="signup-form">
+
+            <fieldset id="activation-fields">
+
+                <div class="signup-field">
+                    <label for="password">{{ _('New password *') }}</label>
+                    <input
+                        type="password"
+                        id="password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <div class="signup-field">
+                    <label for="confirm-password">
+                        {{ _('Confirm password *') }}
+                    </label>
+                    <input
+                        type="password"
+                        id="confirm-password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="button" id="activate-button">
+                    {{ _('ACTIVATE PARENT ACCOUNT') }}
+                </button>
+
+            </fieldset>
+
+        </form>
+
+    </div>
+
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const supabaseUrl = {{ supabase_url | tojson }};
+const supabaseKey = {{ supabase_publishable_key | tojson }};
+
+const client = window.supabase.createClient(
+    supabaseUrl,
+    supabaseKey
+);
+
+const form = document.getElementById("activation-form");
+const errorBox = document.getElementById("activation-error");
+const successBox = document.getElementById("activation-success");
+const button = document.getElementById("activate-button");
+
+function showError(message) {
+    errorBox.textContent = message;
+    errorBox.style.display = "block";
+}
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    errorBox.style.display = "none";
+
+    const password = document.getElementById("password").value;
+    const confirmation =
+        document.getElementById("confirm-password").value;
+
+    if (password.length < 8) {
+        showError({{ _("Your password must contain at least 8 characters.") | tojson }});
+        return;
+    }
+
+    if (password !== confirmation) {
+        showError({{ _("The passwords do not match.") | tojson }});
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = {{ _("ACTIVATING...") | tojson }};
+
+    try {
+        const { data: sessionData, error: sessionError } =
+            await client.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!sessionData.session) {
+            throw new Error(
+                {{ _("Your invitation link is invalid or has expired. Please request a new invitation.") | tojson }}
+            );
+        }
+
+        // Set the parent's password.
+        const { error: updateError } =
+            await client.auth.updateUser({ password });
+
+        if (updateError) throw updateError;
+
+        // Confirm activation on the server.
+        const response = await fetch(
+            {{ url_for("parent_activation_complete") | tojson }},
+            {
+                method: "POST",
+                headers: {
+                    "Authorization":
+                        "Bearer " + sessionData.session.access_token
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                {{ _("Your password was saved, but activation could not be confirmed. Please contact the organizers.") | tojson }}
+            );
+        }
+
+        form.style.display = "none";
+        successBox.style.display = "block";
+
+    } catch (error) {
+        showError(
+            error.message || {{ _("Something went wrong.") | tojson }}
+        );
+
+        button.disabled = false;
+        button.textContent =
+            {{ _("ACTIVATE PARENT ACCOUNT") | tojson }};
+    }
+});
+</script>
+
+{% endblock %}

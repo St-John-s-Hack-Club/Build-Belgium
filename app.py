@@ -7,6 +7,8 @@ from datetime import timedelta
 import hmac
 import requests
 import logging
+from email_validator import validate_email, EmailNotValidError
+from pathlib import Path
 from supabase_client import (
     supabase_admin,
     SUPABASE_URL,
@@ -14,6 +16,7 @@ from supabase_client import (
 )
 from werkzeug.exceptions import HTTPException
 from translation import translate
+from datetime import datetime, timedelta, timezone
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +31,205 @@ app.config.update(
     RECAPTCHA_SECRET_KEY = os.getenv("SECRET_KEY_CAP")
 )
 SUPPORTED_LANGUAGES = ("en", "fr", "nl")
+
+def validate_parent_email(parent_email, participant_email):
+    """Validate the parent/guardian email address."""
+
+    if not parent_email:
+        return False, "Please enter a parent or guardian email address."
+
+    try:
+        validated = validate_email(
+            parent_email,
+            check_deliverability=True
+        )
+        normalized_email = validated.normalized.lower()
+
+    except EmailNotValidError:
+        return False, "Please enter a valid parent email address."
+
+    if normalized_email == participant_email.lower():
+        return False, (
+            "The parent email must be different from "
+            "the participant email."
+        )
+
+    blocklist_path = Path(__file__).parent / "disposable_domains.txt"
+
+    try:
+        with blocklist_path.open(encoding="utf-8") as file:
+            disposable_domains = {
+                line.strip().lower()
+                for line in file
+                if line.strip() and not line.lstrip().startswith("#")
+            }
+    except OSError:
+        logger.exception("Could not load disposable email blocklist")
+        return False, "Email validation is temporarily unavailable."
+
+    domain = normalized_email.rsplit("@", 1)[1]
+
+    if domain in disposable_domains:
+        return False, (
+            "Temporary email addresses cannot be used "
+            "for parent or guardian registration."
+        )
+
+    # Check whether this address belongs to an existing participant.
+    try:
+        registrations = (
+            supabase_admin
+            .table("registrations")
+            .select("user_id")
+            .execute()
+        )
+
+        participant_ids = {
+            str(row["user_id"])
+            for row in (registrations.data or [])
+        }
+
+        page = 1
+        per_page = 100
+
+        while True:
+            users = supabase_admin.auth.admin.list_users(
+                page=page,
+                per_page=per_page
+            )
+
+            users = users if isinstance(users, list) else users.users
+
+            if not users:
+                break
+
+            for user in users:
+                if (
+                    str(user.id) in participant_ids
+                    and (user.email or "").lower() == normalized_email
+                ):
+                    return False, (
+                        "This email address is already registered "
+                        "as a participant. Please use another address."
+                    )
+
+            if len(users) < per_page:
+                break
+
+            page += 1
+
+    except Exception:
+        logger.exception("Could not check whether parent email belongs to a participant")
+        return False, "Email validation is temporarily unavailable."
+
+    return True, normalized_email
+
+def create_or_link_parent(parent_email, registration_user_id):
+    """
+    Link a participant to an existing parent account,
+    or create and invite a new parent account.
+    """
+
+    parent_email = parent_email.strip().lower()
+
+    # Check for an existing parent account.
+    existing = (
+        supabase_admin
+        .table("parent_accounts")
+        .select("user_id")
+        .eq("email", parent_email)
+        .limit(1)
+        .execute()
+    )
+
+    if existing.data:
+        parent_user_id = existing.data[0]["user_id"]
+
+        supabase_admin.table(
+            "parent_registration_links"
+        ).upsert(
+            {
+                "parent_user_id": parent_user_id,
+                "registration_user_id": registration_user_id
+            },
+            on_conflict="parent_user_id,registration_user_id"
+        ).execute()
+
+        return "existing"
+
+    # No parent account exists: send an invitation.
+    invitation = supabase_admin.auth.admin.invite_user_by_email(
+        parent_email,
+        options={
+            "data": {
+                "role": "parent"
+            },
+            "redirect_to": url_for(
+                "parent_activate",
+                _external=True
+            )
+        }
+    )
+
+    if not invitation.user:
+        raise RuntimeError("Supabase did not return a parent user.")
+
+    parent_user_id = str(invitation.user.id)
+
+    try:
+        # Store the parent account.
+        supabase_admin.table("parent_accounts").insert({
+            "user_id": parent_user_id,
+            "email": parent_email
+        }).execute()
+
+        # Link the parent to the participant.
+        supabase_admin.table(
+            "parent_registration_links"
+        ).insert({
+            "parent_user_id": parent_user_id,
+            "registration_user_id": registration_user_id
+        }).execute()
+
+    except Exception:
+        logger.exception(
+            "Parent account was invited but database linking failed: %s",
+            parent_user_id
+        )
+
+        # Do not automatically delete the invited Auth user.
+        # The invitation may already have reached the parent.
+        raise
+
+    return "invited"
+
+def email_belongs_to_existing_auth_user(email):
+    """
+    Check whether an email already belongs to a Supabase Auth user.
+    Used to prevent participant accounts from being reused as parent accounts.
+    """
+
+    page = 1
+    per_page = 100
+
+    while True:
+        response = supabase_admin.auth.admin.list_users(
+            page=page,
+            per_page=per_page
+        )
+
+        users = response if isinstance(response, list) else response.users
+
+        for user in users:
+            if (user.email or "").strip().lower() == email:
+                return True
+
+        if len(users) < per_page:
+            break
+
+        page += 1
+
+    return False
 
 @app.url_value_preprocessor
 def pull_language(endpoint, values):
@@ -168,6 +370,9 @@ def signup():
     # 1. Collect form data
     name = request.form.get("fullname", "").strip()
     email = request.form.get("email", "").strip().lower()
+    parent_email = request.form.get(
+    "parent_email", ""
+).strip().lower()
     school = request.form.get("school", "").strip()
     lang = request.form.get("lang", "").strip()
     experience = request.form.get("experience", "").strip()
@@ -185,6 +390,16 @@ def signup():
     if not name or not email or "@" not in email:
         flash("Please enter a valid name and email address.", "error")
         return redirect(url_for("signup"))
+    valid, parent_result = validate_parent_email(
+        parent_email,
+        email
+    )
+
+    if not valid:
+        flash(parent_result, "error")
+        return redirect(url_for("signup"))
+
+    parent_email = parent_result
 
     if not 13 <= age <= 18:
         flash("Registration is only available for ages 13–18.", "error")
@@ -246,17 +461,18 @@ def signup():
 
         # 5. Insert participant information
         supabase_admin.table("registrations").insert({
-            "user_id": user_id,
-            "fullname": name,
-            "age": age,
-            "school": school,
-            "lang": lang,
-            "experience": experience,
-            "attending_friends": friends,
-            "team_preferences": team,
-            "comments": comments,
-            "status": "pending_review"
-        }).execute()
+    "user_id": user_id,
+    "fullname": name,
+    "age": age,
+    "school": school,
+    "lang": lang,
+    "experience": experience,
+    "attending_friends": friends,
+    "team_preferences": team,
+    "comments": comments,
+    "parent_email": parent_email,
+    "status": "pending_review"
+}).execute()
 
     except Exception:
         logger.exception("Participant registration failed")
@@ -276,12 +492,49 @@ def signup():
         )
         return redirect(url_for("signup"))
 
-    # 6. Success
+            # 6. Create or link the parent account.
+    try:
+        parent_invitation_status = create_or_link_parent(
+            parent_email,
+            user_id
+        )
+
+    except Exception:
+        logger.exception(
+            "Could not create or link parent account for registration %s",
+            user_id
+        )
+
+        parent_invitation_status = "failed"
+
+    # 7. Report the registration result.
     flash(
         "Registration received! Please check your email "
-        "to activate your account.",
+        "to activate your participant account.",
         "success"
     )
+
+    if parent_invitation_status == "invited":
+        flash(
+            "A parent/guardian account invitation has been sent "
+            "to the email address provided.",
+            "info"
+        )
+
+    elif parent_invitation_status == "existing":
+        flash(
+            "Your registration has been linked to an existing "
+            "parent/guardian account.",
+            "info"
+        )
+
+    else:
+        flash(
+            "Your registration was received, but we could not "
+            "complete the parent account setup. The organizers "
+            "will need to resolve this.",
+            "error"
+        )
 
     return redirect(url_for("signup"))
 
@@ -293,6 +546,194 @@ def activate_invite():
         supabase_publishable_key=SUPABASE_PUBLISHABLE_KEY
     )
 
+@app.route("/parent/activate")
+def parent_activate():
+    return render_template(
+        "parent-activate.html",
+        supabase_url=SUPABASE_URL,
+        supabase_publishable_key=SUPABASE_PUBLISHABLE_KEY
+    )
+
+
+@app.route("/parent/activation-complete", methods=["POST"])
+def parent_activation_complete():
+
+    authorization = request.headers.get("Authorization", "")
+
+    if not authorization.startswith("Bearer "):
+        abort(401)
+
+    access_token = authorization.split(" ", 1)[1]
+
+    try:
+        # Verify the access token with Supabase.
+        response = supabase_admin.auth.get_user(access_token)
+        user = response.user
+
+        if not user or not user.email:
+            abort(401)
+
+        if not getattr(user, "email_confirmed_at", None):
+            abort(403)  
+        # Confirm that this user really belongs to parent_accounts.
+        account = (
+            supabase_admin
+            .table("parent_accounts")
+            .select("user_id, email")
+            .eq("user_id", str(user.id))
+            .eq("email", user.email.lower())
+            .limit(1)
+            .execute()
+        )
+
+        if not account.data:
+            abort(403)
+
+        # Record activation using an actual UTC timestamp.
+        supabase_admin.table("parent_accounts").update({
+            "activated_at": datetime.now(timezone.utc).isoformat()
+        }).eq("user_id", str(user.id)).execute()
+
+        return {"success": True}, 200
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception("Parent account activation failed")
+        return {"error": "Activation failed"}, 500
+
+@app.route("/parent/login")
+def parent_login():
+    return render_template(
+        "parent-login.html",
+        supabase_url=SUPABASE_URL,
+        supabase_publishable_key=SUPABASE_PUBLISHABLE_KEY
+    )
+
+@app.route("/parent/login")
+def parent_login():
+    return render_template(
+        "parent-login.html",
+        supabase_url=SUPABASE_URL,
+        supabase_publishable_key=SUPABASE_PUBLISHABLE_KEY
+    )
+
+
+@app.route("/parent/dashboard")
+def parent_dashboard():
+    return render_template(
+        "parent.html",
+        supabase_url=SUPABASE_URL,
+        supabase_publishable_key=SUPABASE_PUBLISHABLE_KEY
+    )
+
+
+def get_authenticated_parent():
+    """
+    Verify the Supabase access token and ensure that
+    the authenticated user has a parent account.
+    """
+
+    authorization = request.headers.get("Authorization", "")
+
+    if not authorization.startswith("Bearer "):
+        abort(401)
+
+    token = authorization.split(" ", 1)[1]
+
+    try:
+        response = supabase_admin.auth.get_user(token)
+        user = response.user
+
+        if not user or not user.email:
+            abort(401)
+
+        account = (
+            supabase_admin
+            .table("parent_accounts")
+            .select("user_id, email, activated_at")
+            .eq("user_id", str(user.id))
+            .eq("email", user.email.lower())
+            .limit(1)
+            .execute()
+        )
+
+        if not account.data:
+            abort(403)
+
+        return user, account.data[0]
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception("Parent authentication failed")
+        abort(401)
+
+
+@app.route("/api/parent/session", methods=["GET"])
+def parent_session_check():
+
+    user, account = get_authenticated_parent()
+
+    return {
+        "success": True,
+        "user_id": str(user.id),
+        "activated": account.get("activated_at") is not None
+    }, 200
+
+
+@app.route("/api/parent/registrations", methods=["GET"])
+def parent_registrations_api():
+
+    user, account = get_authenticated_parent()
+
+    try:
+        # Find registrations linked to this parent.
+        links_response = (
+            supabase_admin
+            .table("parent_registration_links")
+            .select("registration_user_id")
+            .eq("parent_user_id", str(user.id))
+            .execute()
+        )
+
+        links = links_response.data or []
+
+        registration_ids = [
+            link["registration_user_id"]
+            for link in links
+        ]
+
+        if not registration_ids:
+            return {"registrations": []}, 200
+
+        # Retrieve only the fields needed by the parent dashboard.
+        registrations_response = (
+            supabase_admin
+            .table("registrations")
+            .select(
+                "user_id, fullname, age, school, status"
+            )
+            .in_("user_id", registration_ids)
+            .execute()
+        )
+
+        return {
+            "registrations": registrations_response.data or []
+        }, 200
+
+    except Exception:
+        logger.exception(
+            "Could not retrieve registrations for parent %s",
+            user.id
+        )
+
+        return {
+            "error": "Could not retrieve registrations."
+        }, 500
+    
 @app.route("/access", methods=["GET", "POST"])
 def access():
 
@@ -492,7 +933,7 @@ def registration_detail(user_id):
             .select(
                 "user_id, fullname, age, school, lang, experience, "
                 "attending_friends, team_preferences, comments, "
-                "status, created_at, updated_at"
+                "parent_email, status, created_at, updated_at"
             )
             .eq("user_id", user_id)
             .limit(1)

@@ -96,7 +96,23 @@
                             required
                         >
                     </div>
+                    <div class="signup-field">
+    <label for="parent_email">
+        {{ _('Parent or guardian email address *') }}
+    </label>
 
+    <input
+        type="email"
+        id="parent_email"
+        name="parent_email"
+        placeholder="parent@example.com"
+        required
+    >
+
+    <small>
+        {{ _('Your parent or legal guardian will receive an email to complete the required event authorization forms.') }}
+    </small>
+</div>
                 </div>
 
                 <div class="signup-field">

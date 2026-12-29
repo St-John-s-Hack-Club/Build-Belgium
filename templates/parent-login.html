@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Parent Login — Build Belgium') }}{% endblock %}
+
+{% block content %}
+
+<section class="signup-section section-wrap">
+
+    <div class="signup-intro">
+        <span class="eyebrow">{{ _('BUILD BELGIUM / PARENT PORTAL') }}</span>
+        <h2>{{ _('Welcome back.') }}</h2>
+        <p>{{ _('Log in to manage your parental authorization and participant documents.') }}</p>
+    </div>
+
+    <div class="signup-card">
+
+        <div class="signup-card-header">
+            <div>
+                <span class="eyebrow">{{ _('PARENT LOGIN') }}</span>
+                <h3>{{ _('Access your account.') }}</h3>
+            </div>
+        </div>
+
+        <div id="login-error" role="alert"
+             style="display:none; color:#c0392b; margin-bottom:20px;">
+        </div>
+
+        <form id="login-form" class="signup-form">
+            <fieldset>
+
+                <div class="signup-field">
+                    <label for="email">{{ _('Email address') }}</label>
+                    <input type="email" id="email"
+                           autocomplete="email" required>
+                </div>
+
+                <div class="signup-field">
+                    <label for="password">{{ _('Password') }}</label>
+                    <input type="password" id="password"
+                           autocomplete="current-password" required>
+                </div>
+
+                <button type="submit" class="button" id="login-button">
+                    {{ _('LOG IN') }}
+                </button>
+
+            </fieldset>
+        </form>
+
+        <p class="signup-required-note">
+            {{ _('Having trouble accessing your account?') }}
+            <a href="{{ url_for('contact') }}">{{ _('Contact us.') }}</a>
+        </p>
+
+    </div>
+
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const client = window.supabase.createClient(
+    {{ supabase_url | tojson }},
+    {{ supabase_publishable_key | tojson }}
+);
+
+const form = document.getElementById("login-form");
+const errorBox = document.getElementById("login-error");
+const button = document.getElementById("login-button");
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    errorBox.style.display = "none";
+    button.disabled = true;
+    button.textContent = {{ _("LOGGING IN...") | tojson }};
+
+    try {
+        const { data, error } = await client.auth.signInWithPassword({
+            email: document.getElementById("email").value.trim(),
+            password: document.getElementById("password").value
+        });
+
+        if (error) throw error;
+
+        if (!data.session) {
+            throw new Error(
+                {{ _("Could not establish a login session.") | tojson }}
+            );
+        }
+
+        // Verify that this account is registered as a parent.
+        const response = await fetch(
+            {{ url_for("parent_session_check") | tojson }},
+            {
+                headers: {
+                    "Authorization":
+                        "Bearer " + data.session.access_token
+                }
+            }
+        );
+
+        if (!response.ok) {
+            await client.auth.signOut();
+
+            throw new Error(
+                {{ _("This account is not registered as a parent or guardian. Please contact the organizers if you believe this is a mistake.") | tojson }}
+            );
+        }
+
+        window.location.assign(
+            {{ url_for("parent_dashboard") | tojson }}
+        );
+
+    } catch (error) {
+        errorBox.textContent =
+            error.message ||
+            {{ _("Login failed. Please check your credentials.") | tojson }};
+
+        errorBox.style.display = "block";
+
+        button.disabled = false;
+        button.textContent = {{ _("LOG IN") | tojson }};
+    }
+});
+</script>
+
+{% endblock %}

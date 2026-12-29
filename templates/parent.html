@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Parent Dashboard — Build Belgium') }}{% endblock %}
+
+{% block content %}
+
+<section class="participant-dashboard section-wrap">
+
+    <div class="participant-welcome">
+        <div>
+            <span class="eyebrow">{{ _('BUILD BELGIUM / PARENT PORTAL') }}</span>
+            <h1>{{ _('Welcome.') }}</h1>
+            <p>{{ _('Manage your linked participant registrations and required documents.') }}</p>
+        </div>
+
+        <button id="logout-button" class="button button-secondary">
+            {{ _('LOG OUT') }}
+        </button>
+    </div>
+
+    <div id="dashboard-error" class="participant-error"
+         role="alert" style="display:none;"></div>
+
+    <div id="dashboard-loading">
+        <p>{{ _('Loading your registrations...') }}</p>
+    </div>
+
+    <div id="dashboard-content" style="display:none;">
+
+        <div class="participant-section-heading">
+            <div>
+                <span class="eyebrow">{{ _('01 / LINKED PARTICIPANTS') }}</span>
+                <h2>{{ _('Your participants.') }}</h2>
+                <p>{{ _('The registrations connected to your parent or guardian account.') }}</p>
+            </div>
+        </div>
+
+        <div id="participants-list" class="participant-details-grid">
+        </div>
+
+        <div id="no-participants" style="display:none;">
+            <div class="participant-info-card participant-card-yellow">
+                <h3>{{ _('No registrations found.') }}</h3>
+                <p>
+                    {{ _('There are currently no participant registrations linked to this account. Contact the organizers if you believe this is incorrect.') }}
+                </p>
+            </div>
+        </div>
+
+        <div class="participant-footer">
+            <div>
+                <span class="eyebrow">{{ _('02 / REQUIRED DOCUMENTS') }}</span>
+                <h3>{{ _('Authorization and documents.') }}</h3>
+                <p>
+                    {{ _('Document submission will be available here once the parent authorization and document system is enabled.') }}
+                </p>
+            </div>
+
+            <a href="{{ url_for('contact') }}" class="button button-secondary">
+                {{ _('CONTACT US') }}
+            </a>
+        </div>
+
+    </div>
+
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const client = window.supabase.createClient(
+    {{ supabase_url | tojson }},
+    {{ supabase_publishable_key | tojson }}
+);
+
+const errorBox = document.getElementById("dashboard-error");
+const content = document.getElementById("dashboard-content");
+const loading = document.getElementById("dashboard-loading");
+const participantsList = document.getElementById("participants-list");
+const noParticipants = document.getElementById("no-participants");
+
+const statusNames = {
+    pending_review: {{ _("Awaiting review") | tojson }},
+    approved: {{ _("Approved") | tojson }},
+    rejected: {{ _("Not approved") | tojson }},
+    waitlisted: {{ _("Waitlisted") | tojson }}
+};
+
+function showError(message) {
+    errorBox.textContent = message;
+    errorBox.style.display = "block";
+}
+
+function createParticipantCard(participant) {
+
+    const card = document.createElement("article");
+    card.className = "participant-info-card participant-card-yellow";
+
+    const label = document.createElement("span");
+    label.className = "participant-card-label";
+    label.textContent = {{ _("LINKED PARTICIPANT") | tojson }};
+
+    const heading = document.createElement("h3");
+    heading.textContent = participant.fullname;
+
+    const nameLabel = document.createElement("label");
+    nameLabel.textContent = {{ _("Full name") | tojson }};
+
+    const nameValue = document.createElement("p");
+    nameValue.textContent = participant.fullname;
+
+    const ageLabel = document.createElement("label");
+    ageLabel.textContent = {{ _("Age") | tojson }};
+
+    const ageValue = document.createElement("p");
+    ageValue.textContent = participant.age;
+
+    const schoolLabel = document.createElement("label");
+    schoolLabel.textContent = {{ _("School") | tojson }};
+
+    const schoolValue = document.createElement("p");
+    schoolValue.textContent =
+        participant.school || {{ _("Not provided") | tojson }};
+
+    const statusLabel = document.createElement("label");
+    statusLabel.textContent = {{ _("Registration status") | tojson }};
+
+    const statusValue = document.createElement("p");
+    statusValue.textContent =
+        statusNames[participant.status] ||
+        {{ _("Unknown") | tojson }};
+
+    const elements = [
+        label, heading,
+        nameLabel, nameValue,
+        ageLabel, ageValue,
+        schoolLabel, schoolValue,
+        statusLabel, statusValue
+    ];
+
+    elements.forEach(element => card.appendChild(element));
+
+    return card;
+}
+
+async function loadDashboard() {
+
+    try {
+        const { data: sessionData, error: sessionError } =
+            await client.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!sessionData.session) {
+            window.location.replace(
+                {{ url_for("parent_login") | tojson }}
+            );
+            return;
+        }
+
+        const response = await fetch(
+            {{ url_for("parent_registrations_api") | tojson }},
+            {
+                headers: {
+                    "Authorization":
+                        "Bearer " + sessionData.session.access_token
+                }
+            }
+        );
+
+        if (response.status === 401 || response.status === 403) {
+            await client.auth.signOut();
+
+            window.location.replace(
+                {{ url_for("parent_login") | tojson }}
+            );
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Could not retrieve registrations.");
+        }
+
+        const result = await response.json();
+
+        participantsList.replaceChildren();
+
+        if (!result.registrations.length) {
+            noParticipants.style.display = "block";
+        } else {
+            noParticipants.style.display = "none";
+
+            result.registrations.forEach(participant => {
+                participantsList.appendChild(
+                    createParticipantCard(participant)
+                );
+            });
+        }
+
+        loading.style.display = "none";
+        content.style.display = "block";
+
+    } catch (error) {
+        console.error(error);
+        loading.style.display = "none";
+
+        showError(
+            {{ _("We could not load your parent dashboard. Please try again or contact us.") | tojson }}
+        );
+    }
+}
+
+document.getElementById("logout-button").addEventListener(
+    "click",
+    async () => {
+        const { error } = await client.auth.signOut();
+
+        if (error) {
+            showError(
+                {{ _("Could not log out. Please try again.") | tojson }}
+            );
+            return;
+        }
+
+        window.location.replace(
+            {{ url_for("parent_login") | tojson }}
+        );
+    }
+);
+
+loadDashboard();
+</script>
+
+{% endblock %}
