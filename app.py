@@ -611,14 +611,6 @@ def parent_login():
         supabase_publishable_key=SUPABASE_PUBLISHABLE_KEY
     )
 
-@app.route("/parent/login")
-def parent_login():
-    return render_template(
-        "parent-login.html",
-        supabase_url=SUPABASE_URL,
-        supabase_publishable_key=SUPABASE_PUBLISHABLE_KEY
-    )
-
 
 @app.route("/parent/dashboard")
 def parent_dashboard():
