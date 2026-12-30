@@ -2,73 +2,6 @@
 
 {% block title %}Mail Studio | Build Belgium{% endblock %}
 
-{% block head %}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/grapesjs@0.22.13/dist/css/grapes.min.css">
-<style>
-.mail-page{max-width:1450px;margin:0 auto;padding:30px 24px 60px;color:var(--ink,#15131f);font-family:"Space Grotesk",sans-serif}
-.mail-page *{box-sizing:border-box}
-.mail-welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:8px 0 30px}
-.mail-welcome h1{font-size:clamp(34px,5vw,52px);line-height:1;letter-spacing:-2.5px;margin:13px 0 10px;font-weight:700}
-.mail-welcome p{margin:0;color:#666372;font-size:14px}
-.mail-eyebrow{display:flex;align-items:center;gap:10px;font:11px "DM Mono",monospace;letter-spacing:1.2px;color:#625f6c}
-.mail-eyebrow:before{content:"";width:27px;height:2px;background:#ffcb1f;display:inline-block}
-.mail-status{white-space:nowrap;border:1px solid #b9dfce;background:#e8f7ef;color:#226b49;border-radius:20px;padding:8px 12px;font:10px "DM Mono",monospace;letter-spacing:.5px}
-.mail-status:before{content:"";display:inline-block;width:7px;height:7px;background:#35a56d;border-radius:50%;margin-right:8px}
-.mail-layout{display:grid;grid-template-columns: minmax(0,1fr) 315px;gap:20px;align-items:start}
-.mail-main{min-width:0}
-.mail-card{background:#fff;border:1.5px solid #15131f;border-radius:13px;box-shadow:5px 5px 0 #15131f;margin-bottom:18px;overflow:hidden}
-.mail-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 19px;border-bottom:1px solid #e8e4d8}
-.mail-card-head h2{font-size:15px;margin:0;letter-spacing:-.3px}
-.mail-index{font:10px "DM Mono",monospace;color:#777481;letter-spacing:.7px}
-.mail-card-body{padding:20px}
-.mail-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.mail-field{min-width:0}
-.mail-field label{display:block;font:10px "DM Mono",monospace;letter-spacing:1px;color:#575462;margin:0 0 8px}
-.mail-field input,.mail-field select{width:100%;border:1.5px solid #dcd8ce;border-radius:7px;background:#fdfbf4;padding:12px 13px;font:13px "Space Grotesk",sans-serif;color:#15131f;outline:none}
-.mail-field input:focus,.mail-field select:focus{border-color:#15131f;box-shadow:3px 3px 0 #ffcb1f}
-.mail-field input::placeholder{color:#9995a0}
-.mail-template-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.mail-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.mail-btn{appearance:none;border:1.5px solid #15131f;border-radius:7px;padding:10px 14px;background:#fff;color:#15131f;font:600 11px "Space Grotesk",sans-serif;cursor:pointer;transition:transform .15s,box-shadow .15s}
-.mail-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #15131f}
-.mail-btn-primary{background:#ffcb1f}
-.mail-btn-dark{background:#15131f;color:#fff}
-.mail-editor-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.mail-tabs{display:flex;gap:4px;padding:4px;background:#f1eee5;border:1px solid #e4dfd2;border-radius:8px}
-.mail-tab{border:0;background:transparent;border-radius:5px;padding:9px 13px;color:#777481;font:600 11px "Space Grotesk";cursor:pointer}
-.mail-tab.active{background:#15131f;color:#fff}
-.mail-editor-actions{display:flex;gap:7px;flex-wrap:wrap}
-#visual-editor{height:690px;background:#fff;border:1px solid #e8e4d8;border-radius:8px;overflow:hidden}
-#code-editor{display:none;width:100%;height:690px;resize:vertical;border:1px solid #292735;border-radius:8px;background:#171620;color:#fdfbf4;padding:18px;font:12px/1.7 "DM Mono",monospace;outline:none;tab-size:2}
-.mail-hint{margin:11px 0 0;color:#777481;font:10px "DM Mono",monospace;line-height:1.6}
-.mail-sidebar{position:sticky;top:20px}
-.mail-sidebar .mail-card-body{padding:18px}
-.mail-sidebar h3{font-size:13px;margin:0 0 14px}
-.mail-sidebar .mail-field{margin-bottom:14px}
-.mail-info{background:#fff4c9;border:1.5px solid #15131f;border-radius:8px;padding:12px;font-size:11px;line-height:1.55;margin:5px 0 16px}
-.mail-info strong{display:block;margin-bottom:3px}
-.mail-send{width:100%;padding:14px 16px;font-size:13px}
-.mail-flash{padding:12px 15px;border:1px solid #15131f;border-radius:8px;margin:0 0 15px;background:#fff;font-size:13px}
-.mail-flash.success{background:#e8f7ef}.mail-flash.error{background:#fff0ee}
-.mail-captcha{margin:14px 0;overflow:hidden}
-.mail-footnote{text-align:center;color:#777481;font:10px "DM Mono",monospace;letter-spacing:.7px;margin-top:23px}
-.gjs-one-bg{background:#fff!important}.gjs-two-color{color:#15131f!important}.gjs-three-bg{background:#ffcb1f!important}.gjs-four-color,.gjs-four-color-h:hover{color:#15131f!important}
-.gjs-editor{border:0!important}.gjs-pn-panel{position:relative!important}.gjs-pn-commands,.gjs-pn-options,.gjs-pn-views{box-shadow:none!important}
-.gjs-cv-canvas{top:0!important;width:100%!important}.gjs-block{width:auto!important;min-height:60px!important}.gjs-block-label{font-family:"Space Grotesk"!important;font-size:11px!important}
-.mail-modal{display:none;position:fixed;inset:0;z-index:9999;background:#15131fcc;padding:4vh 4vw;align-items:center;justify-content:center}
-.mail-modal.open{display:flex}
-.mail-modal-inner{width:min(1000px,100%);height:92vh;background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-.mail-modal-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:#15131f;color:#fff}
-.mail-modal-head strong{font-size:13px}.mail-modal-head button{background:#ffcb1f;border:0;border-radius:5px;padding:7px 10px;font-weight:700;cursor:pointer}
-.mail-modal iframe{border:0;flex:1;width:100%;background:#fff}
-@media(max-width:980px){.mail-layout{grid-template-columns:1fr}.mail-sidebar{position:static}.mail-sidebar .mail-card-body{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.mail-sidebar h3,.mail-info,.mail-captcha,.mail-send,.mail-sidebar .mail-hint{grid-column:1/-1}}
-@media(max-width:650px){.mail-page{padding:22px 13px 40px}.mail-welcome{align-items:flex-start;flex-direction:column}.mail-form-grid,.mail-template-row{grid-template-columns:1fr}.mail-card-body{padding:15px}#visual-editor,#code-editor{height:560px}.mail-sidebar .mail-card-body{display:block}.mail-editor-toolbar{align-items:flex-start;flex-direction:column}}
-</style>
-{% endblock %}
-
 {% block content %}
 <main class="mail-page">
     <section class="mail-welcome">
@@ -173,11 +106,7 @@
                     </div>
                     <div class="mail-card-body">
                         <h3>Ready to send?</h3>
-                        <div class="mail-info">
-                            <strong>Before you send</strong>
-                            Check the recipient, subject, links and email preview. Send a test email first when possible.
-                        </div>
-                        <div class="mail-captcha">
+                                                <div class="mail-captcha">
                             <div class="g-recaptcha" data-sitekey="6LdCxUIuAAAAAMmBuQQzClClhttPqcW0VG3sA3-X"></div>
                         </div>
                         <button type="submit" class="mail-btn mail-btn-primary mail-send" id="send-button">Send HTML email →</button>
@@ -197,9 +126,7 @@
         <iframe id="preview-frame" title="Email preview" sandbox=""></iframe>
     </div>
 </div>
-{% endblock %}
 
-{% block scripts %}
 <script src="https://unpkg.com/grapesjs@0.22.13/dist/grapes.min.js"></script>
 <script src="https://unpkg.com/grapesjs-preset-newsletter@1.0.2"></script>
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
