@@ -1,0 +1,398 @@
+
+{% extends "base.html" %}
+
+{% block title %}Work in Progress | Build Belgium{% endblock %}
+
+{% block content %}
+<main class="wip-page">
+
+    <section class="wip-container">
+
+        <div class="wip-topline">
+            <span class="wip-label">
+                <span class="wip-dot"></span>
+                BUILD BELGIUM // UNDER CONSTRUCTION
+            </span>
+            <span class="wip-code">ERR_001</span>
+        </div>
+
+        <div class="wip-content">
+
+            <div class="wip-illustration" aria-hidden="true">
+                <div class="wip-window">
+                    <div class="wip-window-top">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <p>something_new.exe</p>
+                    </div>
+                    <div class="wip-terminal">
+                        <p><span class="wip-green">➜</span> building something cool...</p>
+                        <p><span class="wip-green">➜</span> loading creativity</p>
+                        <p><span class="wip-green">➜</span> fixing bugs</p>
+                        <p class="wip-cursor">➜_</p>
+                    </div>
+                </div>
+                <div class="wip-star wip-star-one">✳</div>
+                <div class="wip-star wip-star-two">✳</div>
+                <div class="wip-decoration">404? NOT QUITE.</div>
+            </div>
+
+            <div class="wip-text">
+                <p class="wip-eyebrow">A LITTLE PATIENCE, PLEASE</p>
+
+                <h1>
+                    WORK IN<br>
+                    <span>PROGRESS<span class="wip-period">.</span></span>
+                </h1>
+
+                <p class="wip-description">
+                    We're still building this part of Build Belgium.
+                    Great things take a little time — and occasionally
+                    a few too many debugging sessions.
+                </p>
+
+                <div class="wip-status">
+                    <div class="wip-status-heading">
+                        <span>BUILD STATUS</span>
+                        <span class="wip-status-active">IN PROGRESS</span>
+                    </div>
+                    <div class="wip-progress-track">
+                        <div class="wip-progress-bar"></div>
+                    </div>
+                    <p>Our developers are on it. Probably.</p>
+                </div>
+
+                <a href="{{ url_for('index') }}" class="wip-button">
+                    BACK TO HOME <span>↗</span>
+                </a>
+            </div>
+
+        </div>
+
+        <div class="wip-footer">
+            <span>MADE WITH CURIOSITY IN BELGIUM</span>
+            <span>BUILD BELGIUM © {{ current_year if current_year is defined else 2026 }}</span>
+        </div>
+
+    </section>
+
+</main>
+
+<style>
+    .wip-page {
+        min-height: 78vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 70px 24px;
+        background: #fdfbf4;
+        color: #15131f;
+        font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .wip-container {
+        width: 100%;
+        max-width: 1050px;
+        border: 2px solid #15131f;
+        background: #fdfbf4;
+        box-shadow: 9px 9px 0 #15131f;
+    }
+
+    .wip-topline,
+    .wip-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 17px 24px;
+        font-family: 'DM Mono', monospace;
+        font-size: 11px;
+        letter-spacing: .06em;
+    }
+
+    .wip-topline {
+        border-bottom: 2px solid #15131f;
+    }
+
+    .wip-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .wip-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #e03a2b;
+        box-shadow: 0 0 0 4px rgba(224, 58, 43, .12);
+    }
+
+    .wip-code {
+        color: #777;
+    }
+
+    .wip-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 55px;
+        padding: 65px 60px;
+    }
+
+    .wip-illustration {
+        min-height: 300px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffcb1f;
+        border: 2px solid #15131f;
+        padding: 30px;
+        overflow: hidden;
+    }
+
+    .wip-window {
+        width: 100%;
+        max-width: 340px;
+        background: #15131f;
+        color: #fdfbf4;
+        border: 2px solid #15131f;
+        box-shadow: 7px 7px 0 rgba(21, 19, 31, .2);
+        transform: rotate(-3deg);
+        z-index: 1;
+    }
+
+    .wip-window-top {
+        height: 35px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 12px;
+        border-bottom: 1px solid #45424e;
+    }
+
+    .wip-window-top > span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #e03a2b;
+    }
+
+    .wip-window-top > span:nth-child(2) {
+        background: #ffcb1f;
+    }
+
+    .wip-window-top > span:nth-child(3) {
+        background: #c8f4e4;
+    }
+
+    .wip-window-top p {
+        margin: 0 0 0 auto;
+        color: #aaa;
+        font: 10px 'DM Mono', monospace;
+    }
+
+    .wip-terminal {
+        padding: 22px 18px;
+        font: 12px/2 'DM Mono', monospace;
+    }
+
+    .wip-terminal p {
+        margin: 0;
+    }
+
+    .wip-green {
+        color: #c8f4e4;
+    }
+
+    .wip-cursor {
+        animation: wip-blink 1s steps(2, start) infinite;
+    }
+
+    .wip-star {
+        position: absolute;
+        font-size: 45px;
+        color: #15131f;
+    }
+
+    .wip-star-one {
+        top: 17px;
+        right: 20px;
+    }
+
+    .wip-star-two {
+        bottom: 15px;
+        left: 18px;
+        font-size: 30px;
+    }
+
+    .wip-decoration {
+        position: absolute;
+        right: -25px;
+        bottom: 25px;
+        background: #c8f4e4;
+        border: 2px solid #15131f;
+        padding: 8px 30px;
+        font: 10px 'DM Mono', monospace;
+        transform: rotate(-8deg);
+    }
+
+    .wip-eyebrow {
+        margin: 0 0 18px;
+        color: #e03a2b;
+        font: 11px 'DM Mono', monospace;
+        letter-spacing: .1em;
+    }
+
+    .wip-text h1 {
+        margin: 0;
+        font-size: clamp(42px, 6vw, 68px);
+        font-weight: 800;
+        line-height: .95;
+        letter-spacing: -.065em;
+    }
+
+    .wip-text h1 > span {
+        color: #e03a2b;
+    }
+
+    .wip-period {
+        color: #15131f;
+    }
+
+    .wip-description {
+        max-width: 420px;
+        margin: 24px 0;
+        color: #55515e;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+    .wip-status {
+        max-width: 420px;
+        margin: 30px 0;
+        padding: 16px;
+        border: 1px solid #15131f;
+        background: #fffefa;
+    }
+
+    .wip-status-heading {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font: 10px 'DM Mono', monospace;
+    }
+
+    .wip-status-active {
+        color: #21865d;
+    }
+
+    .wip-progress-track {
+        height: 9px;
+        margin: 13px 0 9px;
+        background: #e8e5dc;
+        border: 1px solid #15131f;
+        overflow: hidden;
+    }
+
+    .wip-progress-bar {
+        width: 65%;
+        height: 100%;
+        background: #ffcb1f;
+        animation: wip-progress 2s ease-in-out infinite alternate;
+    }
+
+    .wip-status > p {
+        margin: 0;
+        color: #777;
+        font: 10px 'DM Mono', monospace;
+    }
+
+    .wip-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 25px;
+        padding: 14px 20px;
+        color: #fdfbf4 !important;
+        background: #15131f;
+        border: 2px solid #15131f;
+        text-decoration: none !important;
+        font: 11px 'DM Mono', monospace;
+        transition: .2s ease;
+    }
+
+    .wip-button:hover {
+        color: #15131f !important;
+        background: #ffcb1f;
+        transform: translate(-3px, -3px);
+        box-shadow: 4px 4px 0 #15131f;
+    }
+
+    .wip-button span {
+        font-size: 16px;
+    }
+
+    .wip-footer {
+        border-top: 2px solid #15131f;
+        color: #777;
+    }
+
+    @keyframes wip-blink {
+        to { visibility: hidden; }
+    }
+
+    @keyframes wip-progress {
+        from { width: 45%; }
+        to { width: 75%; }
+    }
+
+    @media (max-width: 750px) {
+        .wip-page {
+            padding: 35px 18px;
+        }
+
+        .wip-content {
+            grid-template-columns: 1fr;
+            gap: 35px;
+            padding: 35px 25px;
+        }
+
+        .wip-illustration {
+            min-height: 240px;
+        }
+
+        .wip-text h1 {
+            font-size: clamp(42px, 12vw, 65px);
+        }
+    }
+
+    @media (max-width: 450px) {
+        .wip-topline,
+        .wip-footer {
+            padding: 13px;
+            font-size: 9px;
+        }
+
+        .wip-content {
+            padding: 25px 18px;
+        }
+
+        .wip-illustration {
+            padding: 20px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .wip-cursor,
+        .wip-progress-bar {
+            animation: none;
+        }
+
+        .wip-button {
+            transition: none;
+        }
+    }
+</style>
+{% endblock %}

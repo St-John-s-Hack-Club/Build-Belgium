@@ -796,7 +796,8 @@ def admin():
 
 @app.route("/mail-sending", methods=["POST", "GET"])
 def sender():
-    if not session.get("admin"):
+    return render_template("work-in-progress.html")
+    """if not session.get("admin"):
         abort(401)
     if request.method == "GET":
         return render_template("mail-sending.html", page="sender")
@@ -831,7 +832,7 @@ def sender():
             error="CAPTCHA_INVALID"
         ), 400
     email_sender.send_gen_email(email, subject, html_message)
-    return redirect(url_for("sender"))
+    return redirect(url_for("sender"))"""
 
 @app.route("/admin/registrations", methods=["GET"])
 def registrations():
