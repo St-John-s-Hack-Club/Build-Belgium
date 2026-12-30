@@ -214,20 +214,120 @@ ${paragraphs(t.message)}
     });
 
     function parseDocument(source) {
-        const doc = new DOMParser().parseFromString(source,'text/html');
-        return {
-            html: doc.body ? doc.body.innerHTML : source,
-            css: [...doc.querySelectorAll('style')].map(style => style.textContent).join('\\n')
-        };
+    const doc = new DOMParser().parseFromString(source, 'text/html');
+
+    return {
+        html: doc.body ? doc.body.innerHTML : source,
+        css: [...doc.querySelectorAll('style')]
+            .map(style => style.textContent)
+            .join('\n')
+    };
+}
+
+
+// Convert stylesheet rules into inline styles.
+// This is important for compatibility with email clients.
+function inlineEmailCSS(source) {
+    const doc = new DOMParser().parseFromString(
+        source,
+        'text/html'
+    );
+
+    const styleElements = [
+        ...doc.querySelectorAll('style')
+    ];
+
+    const remainingRules = [];
+
+    styleElements.forEach(styleElement => {
+        const temporaryStyle = doc.createElement('style');
+        temporaryStyle.textContent = styleElement.textContent;
+
+        doc.head.appendChild(temporaryStyle);
+
+        try {
+            const rules = [
+                ...temporaryStyle.sheet.cssRules
+            ];
+
+            rules.forEach(rule => {
+                // Normal CSS selector rules
+                if (rule.type === CSSRule.STYLE_RULE) {
+                    try {
+                        doc.querySelectorAll(rule.selectorText)
+                            .forEach(element => {
+                                for (
+                                    let i = 0;
+                                    i < rule.style.length;
+                                    i++
+                                ) {
+                                    const property =
+                                        rule.style[i];
+
+                                    element.style.setProperty(
+                                        property,
+                                        rule.style.getPropertyValue(property),
+                                        rule.style.getPropertyPriority(property)
+                                    );
+                                }
+                            });
+                    } catch (error) {
+                        // Ignore selectors unsupported by the browser.
+                    }
+                } else {
+                    // Preserve media queries and other at-rules.
+                    remainingRules.push(rule.cssText);
+                }
+            });
+
+        } catch (error) {
+            console.warn(
+                'Could not process stylesheet:',
+                error
+            );
+        }
+
+        temporaryStyle.remove();
+        styleElement.remove();
+    });
+
+    // Keep media queries for clients that support them.
+    if (remainingRules.length) {
+        const style = doc.createElement('style');
+        style.textContent = remainingRules.join('\n');
+        doc.head.appendChild(style);
     }
+
+    return '<!DOCTYPE html>\n' +
+        doc.documentElement.outerHTML;
+}
     function getVisualHTML() {
-        const css = editor.getCss();
-        const body = editor.getHtml();
-        return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body>${body}</body></html>`;
-    }
+    const css = editor.getCss();
+    const body = editor.getHtml();
+
+    const source = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+${css}
+</style>
+</head>
+<body>
+${body}
+</body>
+</html>`;
+
+    return inlineEmailCSS(source);
+}
     function getCurrentHTML() {
-        return currentMode === 'visual' ? getVisualHTML() : codeEditor.value;
-    }
+    const source = currentMode === 'visual'
+        ? getVisualHTML()
+        : codeEditor.value;
+
+    return inlineEmailCSS(source);
+}
     function loadSource(source) {
         const parsed = parseDocument(source);
         editor.setComponents(parsed.html);
