@@ -753,7 +753,7 @@ def parent_authorization_submit():
 
     if not (
         PARENT_AUTHORIZATION_VERSION
-        and PARENT_AUTHORIZATION_TEXT
+        and PARENT_AUTHORIZATION_TEXTS
     ):
         return {
             "error": "Authorization is not currently available."
