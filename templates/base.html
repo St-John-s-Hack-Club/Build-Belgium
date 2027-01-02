@@ -50,6 +50,7 @@
       <a class="{{ 'active' if page == 'dashboard' else ''}}" href ="{{ url_for('participant_login') }}">{{ _('DASHBOARD') }}</a>
       <a class="{{ 'active' if page == 'contact' else '' }}" href="{{ url_for('contact') }}">{{ _('CONTACT') }}</a>
       <a class="{{ 'active' if page == 'programs' else ''}}" href="{{ url_for('programs') }}">{{ _('OTHER PROGRAMS') }}</a>
+      <a class="{{ 'acitive' if page == 'parents' else ''}}" href="{{url_for('parent_login') }}">{{ _('Parents') }}</a>
       <a class="nav-cta" href="{{ url_for('contact') }}">{{ _('GET IN TOUCH') }} <span>↗</span></a>
       <div class="language-switch" aria-label="Select language">
         <a href="{{ language_url('en') }}" hreflang="en" lang="en" class="{{ 'selected' if lang == 'en' else '' }}">EN</a>

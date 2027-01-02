@@ -606,7 +606,7 @@ def parent_activation_complete():
 @app.route("/parent/login")
 def parent_login():
     return render_template(
-        "parent-login.html",
+        "work-in-progress.html",
         supabase_url=SUPABASE_URL,
         supabase_publishable_key=SUPABASE_PUBLISHABLE_KEY
     )
@@ -833,6 +833,7 @@ def sender():
         ), 400
     email_sender.send_gen_email(email, subject, html_message)
     return redirect(url_for("sender"))"""
+
 
 @app.route("/admin/registrations", methods=["GET"])
 def registrations():
