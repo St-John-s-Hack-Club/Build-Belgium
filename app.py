@@ -863,7 +863,7 @@ def parent_authorization_submit():
                 "signature_text": signature,
                 "accepted": True,
                 "authorization_version": PARENT_AUTHORIZATION_VERSION,
-                "agreement_text": PARENT_AUTHORIZATION_TEXT
+                "agreement_text": PARENT_AUTHORIZATION_TEXTS
             })
             .execute()
         )
