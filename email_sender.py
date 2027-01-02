@@ -255,7 +255,314 @@ def send_gen_email(recipient, subject, html_msg):
         smtp.login(SMTP_EMAIL, PASSWORD)
         smtp.send_message(msg)
 
+def send_parent_authorization_confirmation(
+    recipient,
+    participant_name,
+    guardian_name,
+    relationship,
+    authorization_version,
+    submitted_at
+):
+    # Validate recipient before putting it in an email header.
+    email_address = parseaddr(recipient)[1]
 
+    if (
+        not email_address
+        or email_address != recipient
+        or "\r" in recipient
+        or "\n" in recipient
+    ):
+        raise ValueError("Invalid recipient email address")
+
+    # Escape all user-provided values before inserting them into HTML.
+    safe_participant = escape(participant_name)
+    safe_guardian = escape(guardian_name)
+    safe_relationship = escape(relationship)
+    safe_version = escape(authorization_version)
+    safe_date = escape(str(submitted_at))
+
+    relationship_labels = {
+        "parent": "Parent",
+        "legal_guardian": "Legal guardian"
+    }
+
+    safe_relationship = escape(
+        relationship_labels.get(relationship, relationship)
+    )
+
+    subject = "Build Belgium — Authorization successfully submitted"
+
+    text_content = f"""Hello,
+
+This email confirms that your participation authorization for
+{participant_name} has been successfully submitted to Build Belgium.
+
+SUBMISSION DETAILS
+
+Participant: {participant_name}
+Signed by: {guardian_name}
+Relationship: {relationship_labels.get(relationship, relationship)}
+Agreement version: {authorization_version}
+Submission date: {submitted_at}
+
+Your authorization has been recorded in our registration system.
+
+Please keep this email for your records.
+
+If you have any questions, contact us at contact.buildbelgium@gmail.com.
+
+Kind regards,
+The Build Belgium Team
+
+https://buildbelgium.com
+"""
+
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{escape(subject)}</title>
+</head>
+
+<body style="
+    margin: 0;
+    padding: 30px 12px;
+    background-color: #fdfbf4;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #15131f;
+">
+
+<table role="presentation" width="100%" cellspacing="0"
+       cellpadding="0" border="0">
+<tr>
+<td align="center">
+
+<table role="presentation" width="100%" cellspacing="0"
+       cellpadding="0" border="0"
+       style="max-width: 600px;">
+
+    <!-- HEADER -->
+    <tr>
+        <td align="center" style="
+            background-color: #15131f;
+            padding: 28px 20px;
+        ">
+            <img
+                src="https://buildbelgium.com/favicon.png"
+                alt="Build Belgium logo"
+                width="64"
+                height="64"
+                style="
+                    display: block;
+                    width: 64px;
+                    height: 64px;
+                    margin: 0 auto 12px;
+                    border-radius: 10px;
+                "
+            >
+
+            <div style="
+                color: #fdfbf4;
+                font-size: 22px;
+                font-weight: bold;
+                letter-spacing: 1px;
+            ">
+                BUILD BELGIUM
+            </div>
+
+            <div style="
+                color: #ffcb1f;
+                font-size: 10px;
+                letter-spacing: 2px;
+                margin-top: 8px;
+            ">
+                A HACKATHON BY TEENS, FOR TEENS
+            </div>
+        </td>
+    </tr>
+
+    <!-- CONTENT -->
+    <tr>
+        <td style="
+            background-color: #ffffff;
+            padding: 38px 32px;
+            border-left: 2px solid #15131f;
+            border-right: 2px solid #15131f;
+        ">
+
+            <div style="
+                display: inline-block;
+                background-color: #c8f4e4;
+                border: 1px solid #15131f;
+                border-radius: 20px;
+                padding: 6px 12px;
+                font-size: 10px;
+                font-weight: bold;
+                letter-spacing: 1px;
+                margin-bottom: 22px;
+            ">
+                AUTHORIZATION RECEIVED
+            </div>
+
+            <h1 style="
+                font-size: 34px;
+                line-height: 1.1;
+                letter-spacing: -1px;
+                margin: 0 0 20px;
+            ">
+                Submission confirmed<span style="color:#e03a2b;">.</span>
+            </h1>
+
+            <p style="font-size: 15px; line-height: 1.7;">
+                Hello,
+            </p>
+
+            <p style="
+                font-size: 15px;
+                line-height: 1.7;
+                color: #4b4859;
+            ">
+                This email confirms that your participation
+                authorization for <strong>{safe_participant}</strong>
+                has been successfully submitted to Build Belgium.
+            </p>
+
+            <table role="presentation" width="100%"
+                   cellspacing="0" cellpadding="0" border="0"
+                   style="
+                       background-color: #fff1b8;
+                       border: 2px solid #15131f;
+                       border-radius: 12px;
+                       margin: 26px 0;
+                   ">
+                <tr>
+                    <td style="padding: 20px 22px;">
+
+                        <p style="
+                            font-size: 11px;
+                            font-weight: bold;
+                            letter-spacing: 1px;
+                            margin: 0 0 16px;
+                        ">
+                            SUBMISSION DETAILS
+                        </p>
+
+                        <p style="font-size: 14px; line-height: 1.8; margin: 0;">
+                            <strong>Participant:</strong><br>
+                            {safe_participant}
+                        </p>
+
+                        <p style="font-size: 14px; line-height: 1.8; margin: 12px 0 0;">
+                            <strong>Signed by:</strong><br>
+                            {safe_guardian}
+                        </p>
+
+                        <p style="font-size: 14px; line-height: 1.8; margin: 12px 0 0;">
+                            <strong>Relationship:</strong><br>
+                            {safe_relationship}
+                        </p>
+
+                        <p style="font-size: 14px; line-height: 1.8; margin: 12px 0 0;">
+                            <strong>Agreement version:</strong><br>
+                            {safe_version}
+                        </p>
+
+                        <p style="font-size: 14px; line-height: 1.8; margin: 12px 0 0;">
+                            <strong>Submission date:</strong><br>
+                            {safe_date}
+                        </p>
+
+                    </td>
+                </tr>
+            </table>
+
+            <p style="
+                font-size: 14px;
+                line-height: 1.7;
+                color: #4b4859;
+            ">
+                Your authorization has been recorded in our
+                registration system. Please keep this email
+                for your records.
+            </p>
+
+            <div style="
+                height: 2px;
+                background-color: #15131f;
+                margin: 30px 0 24px;
+            "></div>
+
+            <p style="font-size: 13px; line-height: 1.7; margin: 0;">
+                If you have any questions, contact us at
+                <a href="mailto:contact.buildbelgium@gmail.com"
+                   style="color: #3f5cff;">
+                    contact.buildbelgium@gmail.com
+                </a>.
+            </p>
+
+        </td>
+    </tr>
+
+    <!-- FOOTER -->
+    <tr>
+        <td align="center" style="
+            background-color: #15131f;
+            padding: 28px 20px;
+        ">
+            <div style="
+                color: #ffcb1f;
+                font-size: 23px;
+                font-weight: bold;
+            ">
+                BUILD BELGIUM.
+            </div>
+
+            <p style="
+                color: #fdfbf4;
+                font-size: 12px;
+                margin: 10px 0;
+            ">
+                A hackathon by teens, for teens.
+            </p>
+
+            <a href="https://buildbelgium.com"
+               style="
+                   color: #ffcb1f;
+                   font-size: 11px;
+                   text-decoration: none;
+               ">
+                buildbelgium.com
+            </a>
+        </td>
+    </tr>
+
+</table>
+
+</td>
+</tr>
+</table>
+
+</body>
+</html>
+"""
+
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = EMAIL
+    msg["To"] = recipient
+
+    msg.set_content(text_content)
+    msg.add_alternative(html, subtype="html")
+
+    context = ssl.create_default_context()
+
+    with smtplib.SMTP(SMTP_SERVER, int(SMTP_PORT)) as server:
+        server.ehlo()
+        server.starttls(context=context)
+        server.ehlo()
+        server.login(SMTP_EMAIL, PASSWORD)
+        server.send_message(msg)
 def send_registration_email(name, email, age, school, lang, experience, friends, team, comments):
     recipient = EMAIL
     subject = "New registration"

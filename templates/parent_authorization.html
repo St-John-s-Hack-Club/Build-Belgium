@@ -1,0 +1,483 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ _("Participant Authorization — Build Belgium") }}{% endblock %}
+
+{% block content %}
+
+<main class="parent-agreement-page section-wrap">
+
+    <a href="{{ url_for('parent_dashboard') }}" class="agreement-back">
+        ← {{ _("BACK TO DASHBOARD") }}
+    </a>
+
+    <header class="agreement-header">
+        <span class="eyebrow">BUILD BELGIUM / PARENT PORTAL / AUTHORIZATION</span>
+        <h1>{{ _("Participation agreement.") }}</h1>
+        <p>
+            {{ _("Please carefully review the agreement before authorizing participation.") }}
+        </p>
+    </header>
+
+    <div id="agreement-loading" class="participant-info-card">
+        <p>{{ _("Loading agreement...") }}</p>
+    </div>
+
+    <div id="agreement-error"
+         class="participant-error"
+         role="alert"
+         hidden>
+    </div>
+
+    <div id="agreement-content" hidden>
+
+        <!-- PARTICIPANT -->
+
+        <section class="participant-info-card participant-card-yellow">
+            <span class="participant-card-label">
+                {{ _("PARTICIPANT") }}
+            </span>
+
+            <h2 id="participant-name"></h2>
+
+            <div class="agreement-participant-details">
+                <div>
+                    <label>{{ _("School") }}</label>
+                    <p id="participant-school"></p>
+                </div>
+
+                <div>
+                    <label>{{ _("Registration status") }}</label>
+                    <p id="participant-status"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- AGREEMENT TEXT -->
+
+        <section class="agreement-document">
+            <div class="agreement-document-header">
+                <div>
+                    <span class="eyebrow">
+                        {{ _("01 / DOCUMENT") }}
+                    </span>
+                    <h2>{{ _("Participation agreement") }}</h2>
+                </div>
+
+                <span id="agreement-version" class="agreement-version"></span>
+            </div>
+
+            <div class="agreement-document-content"
+                 id="agreement-text">
+            </div>
+
+            <p class="agreement-document-note">
+                {{ _("Please read the complete agreement before continuing.") }}
+            </p>
+        </section>
+
+        <!-- SIGNING FORM -->
+
+        <section id="agreement-signing" class="agreement-signing">
+
+            <span class="eyebrow">{{ _("02 / AUTHORIZATION") }}</span>
+            <h2>{{ _("Parent or legal guardian declaration.") }}</h2>
+
+            <p>
+                {{ _("By completing this form, you confirm that you are authorized to give permission for this participant to attend Build Belgium.") }}
+            </p>
+
+            <form id="agreement-form">
+
+                <div class="agreement-field">
+                    <label for="guardian-name">
+                        {{ _("Full legal name") }}
+                    </label>
+
+                    <input
+                        id="guardian-name"
+                        type="text"
+                        maxlength="150"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="agreement-field">
+                    <label for="guardian-relationship">
+                        {{ _("Relationship to participant") }}
+                    </label>
+
+                    <select id="guardian-relationship" required>
+                        <option value="">
+                            {{ _("Select your relationship") }}
+                        </option>
+
+                        <option value="parent">
+                            {{ _("Parent") }}
+                        </option>
+
+                        <option value="legal_guardian">
+                            {{ _("Legal guardian") }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="agreement-acceptance">
+                    <label>
+                        <input
+                            id="agreement-accepted"
+                            type="checkbox"
+                            required
+                        >
+
+                        <span>
+                            {{ _("I have read and understood the complete agreement above. I authorize this participant's participation in Build Belgium and accept the applicable event terms.") }}
+                        </span>
+                    </label>
+                </div>
+
+                <div class="agreement-signature">
+
+                    <span class="eyebrow">
+                        {{ _("03 / ELECTRONIC SIGNATURE") }}
+                    </span>
+
+                    <label for="signature-name">
+                        {{ _("Type your full legal name as your electronic signature") }}
+                    </label>
+
+                    <input
+                        id="signature-name"
+                        type="text"
+                        maxlength="150"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <p>
+                        {{ _("Your typed name will be stored as your electronic signature alongside the agreement and submission timestamp.") }}
+                    </p>
+                </div>
+
+                <div id="agreement-form-error"
+                     class="participant-error"
+                     role="alert"
+                     hidden>
+                </div>
+
+                <button
+                    id="agreement-submit"
+                    type="submit"
+                    class="button button-primary">
+                    {{ _("SUBMIT AUTHORIZATION") }} →
+                </button>
+
+            </form>
+        </section>
+
+        <!-- SUCCESS -->
+
+        <section id="agreement-success"
+                 class="participant-info-card participant-card-yellow"
+                 hidden>
+
+            <span class="eyebrow">
+                {{ _("AUTHORIZATION RECORDED") }}
+            </span>
+
+            <h2>{{ _("Authorization successfully submitted.") }}</h2>
+
+            <p>
+                {{ _("The authorization for this participant has been recorded.") }}
+            </p>
+            <p id="email-confirmation" class="agreement-document-note" hidden></p>
+
+            <div class="agreement-submission-details">
+                <p>
+                    <strong>{{ _("Signed by:") }}</strong>
+                    <span id="signed-by"></span>
+                </p>
+
+                <p>
+                    <strong>{{ _("Submitted:") }}</strong>
+                    <span id="submitted-at"></span>
+                </p>
+
+                <p>
+                    <strong>{{ _("Agreement version:") }}</strong>
+                    <span id="submitted-version"></span>
+                </p>
+            </div>
+
+            <a href="{{ url_for('parent_dashboard') }}"
+               class="button button-secondary">
+                {{ _("RETURN TO DASHBOARD") }} →
+            </a>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const client = window.supabase.createClient(
+    {{ supabase_url | tojson }},
+    {{ supabase_publishable_key | tojson }}
+);
+
+const registrationUserId = {{ registration_user_id | tojson }};
+
+const loading = document.getElementById("agreement-loading");
+const errorBox = document.getElementById("agreement-error");
+const content = document.getElementById("agreement-content");
+
+const form = document.getElementById("agreement-form");
+const formError = document.getElementById("agreement-form-error");
+const submitButton = document.getElementById("agreement-submit");
+
+let accessToken = null;
+let participant = null;
+let authorizationData = null;
+
+const statusNames = {
+    pending_review: {{ _("Awaiting review") | tojson }},
+    approved: {{ _("Approved") | tojson }},
+    rejected: {{ _("Not approved") | tojson }},
+    waitlisted: {{ _("Waitlisted") | tojson }},
+    finished: {{ _("Finished") | tojson }}
+};
+
+function showError(message) {
+    loading.hidden = true;
+    content.hidden = true;
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+}
+
+function normalizeName(value) {
+    return value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+}
+
+async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            "Authorization": "Bearer " + accessToken,
+            ...(options.headers || {})
+        }
+    });
+
+    let result = {};
+
+    try {
+        result = await response.json();
+    } catch (_) {}
+
+    if (!response.ok) {
+        throw new Error(
+            result.error || "The request could not be completed."
+        );
+    }
+
+    return result;
+}
+
+function displayExistingAuthorization(existing) {
+    document.getElementById("agreement-signing").hidden = true;
+
+    const success = document.getElementById("agreement-success");
+    success.hidden = false;
+
+    document.getElementById("signed-by").textContent =
+        existing.guardian_fullname;
+
+    document.getElementById("submitted-at").textContent =
+        new Date(existing.submitted_at).toLocaleString();
+
+    document.getElementById("submitted-version").textContent =
+        existing.authorization_version;
+}
+
+async function loadAgreement() {
+    try {
+        const { data: { session } } = await client.auth.getSession();
+
+        if (!session) {
+            window.location.replace(
+                {{ url_for("parent_login") | tojson }}
+            );
+            return;
+        }
+
+        accessToken = session.access_token;
+
+        // Verify that the participant is linked to this parent.
+        const registrations = await apiRequest(
+            {{ url_for("parent_registrations_api") | tojson }}
+        );
+
+        participant = registrations.registrations.find(
+            item => item.user_id === registrationUserId
+        );
+
+        if (!participant) {
+            throw new Error(
+                "You are not authorized to access this participant's agreement."
+            );
+        }
+
+        // Load the agreement and existing authorization records.
+        authorizationData = await apiRequest(
+            {{ url_for("parent_authorization_get") | tojson }}
+        );
+
+        document.getElementById("participant-name").textContent =
+            participant.fullname;
+
+        document.getElementById("participant-school").textContent =
+            participant.school || {{ _("Not provided") | tojson }};
+
+        document.getElementById("participant-status").textContent =
+            statusNames[participant.status] ||
+            {{ _("Unknown") | tojson }};
+
+        document.getElementById("agreement-text").textContent =
+            authorizationData.agreement_text || "";
+
+        document.getElementById("agreement-version").textContent =
+            authorizationData.agreement_version
+                ? "VERSION " + authorizationData.agreement_version
+                : "";
+
+        loading.hidden = true;
+        content.hidden = false;
+
+        if (!authorizationData.enabled ||
+            !authorizationData.agreement_text ||
+            !authorizationData.agreement_version) {
+
+            document.getElementById("agreement-signing").hidden = true;
+
+            throw new Error(
+                "The agreement is not currently available. Please contact the organizers."
+            );
+        }
+
+        const existing = (authorizationData.authorizations || []).find(
+            item => item.registration_user_id === registrationUserId
+        );
+
+        if (existing && existing.status === "active") {
+            displayExistingAuthorization(existing);
+            return;
+        }
+
+        if (existing && existing.status === "revoked") {
+            document.getElementById("agreement-signing").hidden = true;
+
+            throw new Error(
+                "This authorization has been revoked. Please contact the organizers."
+            );
+        }
+
+    } catch (error) {
+        showError(error.message || "Could not load the agreement.");
+    }
+}
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    formError.hidden = true;
+
+    const guardianName =
+        document.getElementById("guardian-name").value.trim();
+
+    const signature =
+        document.getElementById("signature-name").value.trim();
+
+    const relationship =
+        document.getElementById("guardian-relationship").value;
+
+    const accepted =
+        document.getElementById("agreement-accepted").checked;
+
+    if (!guardianName || !signature || !relationship || !accepted) {
+        formError.textContent = "Please complete all required fields.";
+        formError.hidden = false;
+        return;
+    }
+
+    if (normalizeName(guardianName) !== normalizeName(signature)) {
+        formError.textContent =
+            "Your electronic signature must match your full legal name.";
+
+        formError.hidden = false;
+        return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "SUBMITTING...";
+
+    try {
+        const submissionResult = await apiRequest(
+    {{ url_for("parent_authorization_submit") | tojson }},
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    registration_user_id: registrationUserId,
+                    guardian_fullname: guardianName,
+                    relationship: relationship,
+                    signature_text: signature,
+                    accepted: accepted
+                })
+            }
+        );
+
+        // Reload the authoritative record from the server.
+        authorizationData = await apiRequest(
+            {{ url_for("parent_authorization_get") | tojson }}
+        );
+
+        const saved = (authorizationData.authorizations || []).find(
+            item => item.registration_user_id === registrationUserId
+        );
+
+        if (!saved || saved.status !== "active") {
+            throw new Error(
+                "Submission was received, but confirmation could not be retrieved. Please contact the organizers before submitting again."
+            );
+        }
+
+        displayExistingAuthorization(saved);
+        const emailConfirmation =
+    document.getElementById("email-confirmation");
+
+emailConfirmation.textContent = submissionResult.email_sent
+    ? "A confirmation email has been sent to your parent account email address."
+    : "Your authorization was successfully recorded, but the confirmation email could not be sent. Please contact the organizers if you need confirmation.";
+
+emailConfirmation.hidden = false;
+
+    } catch (error) {
+        formError.textContent =
+            error.message || "Could not submit authorization.";
+
+        formError.hidden = false;
+
+        submitButton.disabled = false;
+        submitButton.textContent = "SUBMIT AUTHORIZATION →";
+    }
+});
+
+loadAgreement();
+</script>
+
+{% endblock %}

@@ -92,7 +92,7 @@
 
             </div>
         </article>
-
+        
         <article class="admin-review-card review-blue">
             <div class="admin-card-tag">02 / EXPERIENCE</div>
             <h3>Programming experience</h3>
@@ -129,7 +129,95 @@
                 {{ registration.comments or "No additional comments." }}
             </p>
         </article>
+        
+        <article class="admin-review-card review-yellow">
 
+    <div class="admin-card-tag">05 / PARENT AUTHORIZATION</div>
+
+    <h3>Participation agreement</h3>
+
+    {% if authorization and authorization.status == "active" %}
+
+        <div class="registration-status status-approved">
+            SIGNED
+        </div>
+
+        <div class="admin-review-fields">
+
+            <div>
+                <span>Signed by</span>
+                <strong>{{ authorization.guardian_fullname }}</strong>
+            </div>
+
+            <div>
+                <span>Relationship</span>
+                <strong>
+                    {% if authorization.relationship == "legal_guardian" %}
+                        Legal guardian
+                    {% else %}
+                        Parent
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div>
+                <span>Submitted</span>
+                <strong>
+                    {{ authorization.submitted_at[:19].replace("T", " ") if authorization.submitted_at else "—" }}
+                </strong>
+            </div>
+
+            <div>
+                <span>Agreement version</span>
+                <strong>{{ authorization.authorization_version }}</strong>
+            </div>
+
+            <div>
+                <span>Acceptance</span>
+                <strong>
+                    {{ "Accepted" if authorization.accepted else "Not accepted" }}
+                </strong>
+            </div>
+
+        </div>
+
+    {% elif authorization and authorization.status == "revoked" %}
+
+        <div class="registration-status status-rejected">
+            REVOKED
+        </div>
+
+        <p>
+            An authorization record exists, but it has been revoked.
+        </p>
+
+        <div class="admin-review-fields">
+            <div>
+                <span>Originally signed by</span>
+                <strong>{{ authorization.guardian_fullname }}</strong>
+            </div>
+
+            <div>
+                <span>Original submission</span>
+                <strong>
+                    {{ authorization.submitted_at[:19].replace("T", " ") if authorization.submitted_at else "—" }}
+                </strong>
+            </div>
+        </div>
+
+    {% else %}
+
+        <div class="registration-status status-pending_review">
+            NOT SIGNED
+        </div>
+
+        <p>
+            No parent or legal guardian authorization has been submitted.
+        </p>
+
+    {% endif %}
+
+</article>
     </section>
 
     <!-- Registration metadata -->

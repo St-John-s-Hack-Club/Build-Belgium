@@ -31,7 +31,55 @@ app.config.update(
     RECAPTCHA_SECRET_KEY = os.getenv("SECRET_KEY_CAP")
 )
 SUPPORTED_LANGUAGES = ("en", "fr", "nl")
+PARENT_AUTHORIZATION_VERSION = os.getenv(
+    "PARENT_AUTHORIZATION_VERSION", ""
+).strip()
 
+PARENT_AUTHORIZATION_TEXT = os.getenv(
+    "PARENT_AUTHORIZATION_TEXT", ""
+).strip()
+def get_authenticated_parent(require_activated=True):
+
+    authorization = request.headers.get("Authorization", "")
+
+    if not authorization.startswith("Bearer "):
+        abort(401)
+
+    token = authorization.split(" ", 1)[1]
+
+    try:
+        response = supabase_admin.auth.get_user(token)
+        user = response.user
+
+        if not user or not user.email:
+            abort(401)
+
+        account = (
+            supabase_admin
+            .table("parent_accounts")
+            .select("user_id, email, activated_at")
+            .eq("user_id", str(user.id))
+            .eq("email", user.email.lower())
+            .limit(1)
+            .execute()
+        )
+
+        if not account.data:
+            abort(403)
+
+        parent = account.data[0]
+
+        if require_activated and not parent.get("activated_at"):
+            abort(403)
+
+        return user, parent
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception("Parent authentication failed")
+        abort(401)
 def validate_parent_email(parent_email, participant_email):
     """Validate the parent/guardian email address."""
 
@@ -603,10 +651,14 @@ def parent_activation_complete():
         logger.exception("Parent account activation failed")
         return {"error": "Activation failed"}, 500
 
-@app.route("/parent/login")
+@app.route("/parent/login", methods=["POST", "GET"])
 def parent_login():
+    if request.method == "POST":
+        user, account = get_authenticated_parent(
+        require_activated=True
+    )
     return render_template(
-        "work-in-progress.html",
+        "parent-login.html",
         supabase_url=SUPABASE_URL,
         supabase_publishable_key=SUPABASE_PUBLISHABLE_KEY
     )
@@ -619,55 +671,251 @@ def parent_dashboard():
         supabase_url=SUPABASE_URL,
         supabase_publishable_key=SUPABASE_PUBLISHABLE_KEY
     )
+@app.route("/parent/authorization/<uuid:registration_user_id>")
+def parent_authorization_page(registration_user_id):
+    return render_template(
+        "parent_authorization.html",
+        registration_user_id=str(registration_user_id),
+        supabase_url=SUPABASE_URL,
+        supabase_publishable_key=SUPABASE_PUBLISHABLE_KEY
+    )
 
+@app.route("/api/parent/authorization", methods=["GET"])
+def parent_authorization_get():
 
-def get_authenticated_parent():
-    """
-    Verify the Supabase access token and ensure that
-    the authenticated user has a parent account.
-    """
-
-    authorization = request.headers.get("Authorization", "")
-
-    if not authorization.startswith("Bearer "):
-        abort(401)
-
-    token = authorization.split(" ", 1)[1]
+    user, account = get_authenticated_parent(require_activated=False)
 
     try:
-        response = supabase_admin.auth.get_user(token)
-        user = response.user
-
-        if not user or not user.email:
-            abort(401)
-
-        account = (
+        links = (
             supabase_admin
-            .table("parent_accounts")
-            .select("user_id, email, activated_at")
-            .eq("user_id", str(user.id))
-            .eq("email", user.email.lower())
+            .table("parent_registration_links")
+            .select("registration_user_id")
+            .eq("parent_user_id", str(user.id))
+            .execute()
+        )
+
+        registration_ids = [
+            item["registration_user_id"]
+            for item in (links.data or [])
+        ]
+
+        authorizations = []
+
+        if registration_ids:
+            result = (
+                supabase_admin
+                .table("parent_authorizations")
+                .select(
+                    "registration_user_id, parent_user_id, "
+                    "guardian_fullname, relationship, "
+                    "authorization_version, submitted_at, status"
+                )
+                .eq("parent_user_id", str(user.id))
+                .in_("registration_user_id", registration_ids)
+                .execute()
+            )
+
+            authorizations = result.data or []
+
+        enabled = bool(
+            PARENT_AUTHORIZATION_VERSION
+            and PARENT_AUTHORIZATION_TEXT
+        )
+
+        return {
+            "enabled": enabled,
+            "agreement_version": (
+                PARENT_AUTHORIZATION_VERSION if enabled else None
+            ),
+            "agreement_text": (
+                PARENT_AUTHORIZATION_TEXT if enabled else None
+            ),
+            "authorizations": authorizations
+        }, 200
+
+    except Exception:
+        logger.exception(
+            "Could not retrieve parent authorizations for %s",
+            user.id
+        )
+
+        return {
+            "error": "Could not retrieve authorizations."
+        }, 500
+@app.route("/api/parent/authorization", methods=["POST"])
+def parent_authorization_submit():
+
+    user, account = get_authenticated_parent(require_activated=False)
+
+    if not (
+        PARENT_AUTHORIZATION_VERSION
+        and PARENT_AUTHORIZATION_TEXT
+    ):
+        return {
+            "error": "Authorization is not currently available."
+        }, 503
+
+    data = request.get_json(silent=True) or {}
+
+    registration_id = str(
+        data.get("registration_user_id", "")
+    ).strip()
+
+    guardian_name = str(
+        data.get("guardian_fullname", "")
+    ).strip()
+
+    relationship = str(
+        data.get("relationship", "")
+    ).strip()
+
+    signature = str(
+        data.get("signature_text", "")
+    ).strip()
+
+    accepted = data.get("accepted")
+
+    if not registration_id or not guardian_name or not signature:
+        return {
+            "error": "All required fields must be completed."
+        }, 400
+
+    if relationship not in ("parent", "legal_guardian"):
+        return {
+            "error": "Invalid guardian relationship."
+        }, 400
+
+    if accepted is not True:
+        return {
+            "error": "Authorization must be accepted."
+        }, 400
+
+    if len(guardian_name) > 150 or len(signature) > 150:
+        return {
+            "error": "Name is too long."
+        }, 400
+
+    normalize = lambda value: " ".join(value.split()).casefold()
+
+    if normalize(guardian_name) != normalize(signature):
+        return {
+            "error": "The signature must match the guardian's full name."
+        }, 400
+
+    try:
+        # 1. Verify that this parent is linked to the participant.
+        link = (
+            supabase_admin
+            .table("parent_registration_links")
+            .select("registration_user_id")
+            .eq("parent_user_id", str(user.id))
+            .eq("registration_user_id", registration_id)
             .limit(1)
             .execute()
         )
 
-        if not account.data:
+        if not link.data:
             abort(403)
 
-        return user, account.data[0]
+        # 2. Retrieve participant information.
+        participant_result = (
+            supabase_admin
+            .table("registrations")
+            .select("fullname")
+            .eq("user_id", registration_id)
+            .limit(1)
+            .execute()
+        )
+
+        if not participant_result.data:
+            abort(404)
+
+        participant_name = participant_result.data[0]["fullname"]
+
+        # 3. Prevent duplicate authorizations.
+        existing = (
+            supabase_admin
+            .table("parent_authorizations")
+            .select("registration_user_id")
+            .eq("registration_user_id", registration_id)
+            .limit(1)
+            .execute()
+        )
+
+        if existing.data:
+            return {
+                "error": "An authorization record already exists."
+            }, 409
+
+        # 4. Save the authorization.
+        result = (
+            supabase_admin
+            .table("parent_authorizations")
+            .insert({
+                "registration_user_id": registration_id,
+                "parent_user_id": str(user.id),
+                "guardian_fullname": guardian_name,
+                "relationship": relationship,
+                "signature_text": signature,
+                "accepted": True,
+                "authorization_version": PARENT_AUTHORIZATION_VERSION,
+                "agreement_text": PARENT_AUTHORIZATION_TEXT
+            })
+            .execute()
+        )
+
+        if not result.data:
+            raise RuntimeError(
+                "Authorization insert returned no record."
+            )
+
+        saved = result.data[0]
+
+        # 5. Send the parent a confirmation email.
+        email_sent = False
+
+        try:
+            email_sender.send_parent_authorization_confirmation(
+                recipient=account["email"],
+                participant_name=participant_name,
+                guardian_name=guardian_name,
+                relationship=relationship,
+                authorization_version=PARENT_AUTHORIZATION_VERSION,
+                submitted_at=saved["submitted_at"]
+            )
+
+            email_sent = True
+
+        except Exception:
+            logger.exception(
+                "Authorization was saved, but confirmation email "
+                "could not be sent for registration %s",
+                registration_id
+            )
+
+        # 6. Return successful submission.
+        return {
+            "success": True,
+            "email_sent": email_sent,
+            "authorization": saved
+        }, 201
 
     except HTTPException:
         raise
 
     except Exception:
-        logger.exception("Parent authentication failed")
-        abort(401)
+        logger.exception(
+            "Could not submit parent authorization for %s",
+            user.id
+        )
 
-
+        return {
+            "error": "Could not submit authorization."
+        }, 500
 @app.route("/api/parent/session", methods=["GET"])
 def parent_session_check():
 
-    user, account = get_authenticated_parent()
+    user, account = get_authenticated_parent(require_activated=False)
 
     return {
         "success": True,
@@ -679,7 +927,7 @@ def parent_session_check():
 @app.route("/api/parent/registrations", methods=["GET"])
 def parent_registrations_api():
 
-    user, account = get_authenticated_parent()
+    user, account = get_authenticated_parent(require_activated=False)
 
     try:
         # Find registrations linked to this parent.
@@ -1004,12 +1252,29 @@ def registration_detail(user_id):
 
     except Exception:
         logger.exception("Could not retrieve participant email")
+    authorization_result = (
+    supabase_admin
+    .table("parent_authorizations")
+    .select(
+        "guardian_fullname, relationship, accepted, "
+        "authorization_version, submitted_at, status"
+    )
+    .eq("registration_user_id", registration["user_id"])
+    .limit(1)
+    .execute()
+)
 
+    authorization = (
+        authorization_result.data[0]
+        if authorization_result.data
+        else None
+    )
     return render_template(
         "registration-detail.html",
         registration=registration,
         participant_email=participant_email,
-        csrf_token=session["registration_csrf"]
+        csrf_token=session["registration_csrf"],
+        authorization = authorization
     )
 
 @app.route(

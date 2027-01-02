@@ -26,7 +26,17 @@
     </div>
 
     <div id="dashboard-content" style="display:none;">
+        <div id="authorization-notice" class="authorization-notice" hidden>
+    <div>
+        <span class="eyebrow">
+            {{ _("ACTION REQUIRED") }}
+        </span>
 
+        <h3>{{ _("Parent authorization") }}</h3>
+
+        <p id="authorization-notice-text"></p>
+    </div>
+</div>
         <div class="participant-section-heading">
             <div>
                 <span class="eyebrow">{{ _('01 / LINKED PARTICIPANTS') }}</span>
@@ -85,12 +95,64 @@ const statusNames = {
     rejected: {{ _("Not approved") | tojson }},
     waitlisted: {{ _("Waitlisted") | tojson }}
 };
+let accessToken = null;
+
+let authorizationData = {
+    enabled: false,
+    agreement_text: "",
+    agreement_version: null,
+    authorizations: []
+};
+
+let authorizationByRegistration = {};
 
 function showError(message) {
     errorBox.textContent = message;
     errorBox.style.display = "block";
 }
+function createAuthorizationSection(participant) {
+    const section = document.createElement("div");
+    section.className = "parent-authorization-section";
 
+    const heading = document.createElement("h4");
+    heading.textContent = {{ _("Parent authorization") | tojson }};
+    section.appendChild(heading);
+
+    const existing = authorizationByRegistration[participant.user_id];
+
+    const link = document.createElement("a");
+    link.href = `/parent/authorization/${encodeURIComponent(participant.user_id)}`;
+    link.className = "button button-secondary";
+
+    if (existing && existing.status === "active") {
+        const status = document.createElement("p");
+        status.className = "authorization-status authorization-status-complete";
+        status.textContent =
+            {{ _("Authorization submitted on") | tojson }} +
+            " " +
+            new Date(existing.submitted_at).toLocaleDateString();
+
+        const version = document.createElement("small");
+        version.textContent =
+            {{ _("Agreement version:") | tojson }} +
+            " " + existing.authorization_version;
+
+        link.textContent = {{ _("VIEW AUTHORIZATION") | tojson }} + " →";
+
+        section.append(status, version, link);
+    } else {
+        const status = document.createElement("p");
+        status.className = "authorization-status authorization-status-pending";
+
+        status.textContent = {{ _("Authorization required.") | tojson }};
+
+        link.textContent = {{ _("REVIEW AND SIGN AGREEMENT") | tojson }} + " →";
+
+        section.append(status, link);
+    }
+
+    return section;
+}
 function createParticipantCard(participant) {
 
     const card = document.createElement("article");
@@ -129,16 +191,17 @@ function createParticipantCard(participant) {
     statusValue.textContent =
         statusNames[participant.status] ||
         {{ _("Unknown") | tojson }};
-
     const elements = [
-        label, heading,
-        nameLabel, nameValue,
-        ageLabel, ageValue,
-        schoolLabel, schoolValue,
-        statusLabel, statusValue
-    ];
+    label, heading,
+    nameLabel, nameValue,
+    ageLabel, ageValue,
+    schoolLabel, schoolValue,
+    statusLabel, statusValue
+];
 
-    elements.forEach(element => card.appendChild(element));
+elements.forEach(element => card.appendChild(element));
+
+card.appendChild(createAuthorizationSection(participant));
 
     return card;
 }
@@ -158,6 +221,7 @@ async function loadDashboard() {
             return;
         }
 
+        accessToken = sessionData.session.access_token;
         const response = await fetch(
             {{ url_for("parent_registrations_api") | tojson }},
             {
@@ -182,7 +246,49 @@ async function loadDashboard() {
         }
 
         const result = await response.json();
+        const authorizationResponse = await fetch(
+    {{ url_for("parent_authorization_get") | tojson }},
+    {
+        headers: {
+            "Authorization": "Bearer " + accessToken
+        }
+    }
+);
 
+if (!authorizationResponse.ok) {
+    throw new Error("Could not retrieve authorizations.");
+}
+
+authorizationData = await authorizationResponse.json();
+
+authorizationByRegistration = {};
+
+authorizationData.authorizations.forEach(authorization => {
+
+    authorizationByRegistration[
+        authorization.registration_user_id
+    ] = authorization;
+
+});
+const pendingCount = result.registrations.filter(participant => {
+    const authorization =
+        authorizationByRegistration[participant.user_id];
+
+    return !authorization || authorization.status !== "active";
+}).length;
+
+const notice = document.getElementById("authorization-notice");
+
+if (pendingCount > 0) {
+    notice.hidden = false;
+
+    document.getElementById("authorization-notice-text").textContent =
+        {{ _("You still need to complete authorization for") | tojson }} +
+        " " + pendingCount + " " +
+        {{ _("participant(s). Please review and sign the agreement below.") | tojson }};
+} else {
+    notice.hidden = true;
+}
         participantsList.replaceChildren();
 
         if (!result.registrations.length) {
