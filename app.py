@@ -751,15 +751,22 @@ def parent_authorization_submit():
 
     user, account = get_authenticated_parent(require_activated=False)
 
-    if not (
-        PARENT_AUTHORIZATION_VERSION
-        and PARENT_AUTHORIZATION_TEXTS
-    ):
-        return {
-            "error": "Authorization is not currently available."
-        }, 503
-
     data = request.get_json(silent=True) or {}
+    language = str(
+        data.get("agreement_language", "")
+    ).strip().lower()
+
+    if language not in SUPPORTED_LANGUAGES:
+        return {
+            "error": "Invalid agreement language."
+        }, 400
+
+    agreement_text = PARENT_AUTHORIZATION_TEXTS.get(language, "")
+
+    if not agreement_text:
+        return {
+            "error": "Agreement is unavailable in this language."
+        }, 503
 
     registration_id = str(
         data.get("registration_user_id", "")
@@ -823,13 +830,31 @@ def parent_authorization_submit():
 
         # 2. Retrieve participant information.
         participant_result = (
-            supabase_admin
-            .table("registrations")
-            .select("fullname")
-            .eq("user_id", registration_id)
-            .limit(1)
-            .execute()
-        )
+    supabase_admin
+    .table("registrations")
+    .select("fullname, lang")
+    .eq("user_id", registration_id)
+    .limit(1)
+    .execute()
+)
+
+        if not participant_result.data:
+            abort(404)
+
+        participant = participant_result.data[0]
+        participant_name = participant["fullname"]
+
+        language = participant.get("lang") or "en"
+
+        if language not in SUPPORTED_LANGUAGES:
+            language = "en"
+
+        agreement_text = PARENT_AUTHORIZATION_TEXTS.get(language, "")
+
+        if not PARENT_AUTHORIZATION_VERSION or not agreement_text:
+            return {
+                "error": "The agreement is not available in the participant's language."
+            }, 503
 
         if not participant_result.data:
             abort(404)
@@ -863,7 +888,9 @@ def parent_authorization_submit():
                 "signature_text": signature,
                 "accepted": True,
                 "authorization_version": PARENT_AUTHORIZATION_VERSION,
-                "agreement_text": PARENT_AUTHORIZATION_TEXTS
+                "authorization_version": PARENT_AUTHORIZATION_VERSION,
+                "agreement_language": language,
+                "agreement_text": agreement_text
             })
             .execute()
         )
@@ -958,8 +985,8 @@ def parent_registrations_api():
             supabase_admin
             .table("registrations")
             .select(
-                "user_id, fullname, age, school, status"
-            )
+    "user_id, fullname, age, school, status, lang"
+)
             .in_("user_id", registration_ids)
             .execute()
         )
