@@ -35,9 +35,11 @@ PARENT_AUTHORIZATION_VERSION = os.getenv(
     "PARENT_AUTHORIZATION_VERSION", ""
 ).strip()
 
-PARENT_AUTHORIZATION_TEXT = os.getenv(
-    "PARENT_AUTHORIZATION_TEXT", ""
-).strip()
+PARENT_AUTHORIZATION_TEXTS = {
+    "en": os.getenv("PARENT_AUTHORIZATION_TEXT_EN", "").strip(),
+    "fr": os.getenv("PARENT_AUTHORIZATION_TEXT_FR", "").strip(),
+    "nl": os.getenv("PARENT_AUTHORIZATION_TEXT_NL", "").strip()
+}
 def get_authenticated_parent(require_activated=True):
 
     authorization = request.headers.get("Authorization", "")
@@ -717,21 +719,23 @@ def parent_authorization_get():
 
             authorizations = result.data or []
 
-        enabled = bool(
-            PARENT_AUTHORIZATION_VERSION
-            and PARENT_AUTHORIZATION_TEXT
-        )
+        language = request.args.get("lang", "en").lower()
 
+        if language not in ("en", "fr", "nl"):
+            language = "en"
+
+        agreement_text = PARENT_AUTHORIZATION_TEXTS.get(language, "")
+
+        enabled = bool(
+            PARENT_AUTHORIZATION_VERSION and agreement_text
+        )
         return {
-            "enabled": enabled,
-            "agreement_version": (
-                PARENT_AUTHORIZATION_VERSION if enabled else None
-            ),
-            "agreement_text": (
-                PARENT_AUTHORIZATION_TEXT if enabled else None
-            ),
-            "authorizations": authorizations
-        }, 200
+    "enabled": enabled,
+    "agreement_version": PARENT_AUTHORIZATION_VERSION,
+    "agreement_language": language,
+    "agreement_text": agreement_text,
+    "authorizations": authorizations
+}, 200
 
     except Exception:
         logger.exception(

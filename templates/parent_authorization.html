@@ -331,9 +331,11 @@ async function loadAgreement() {
         }
 
         // Load the agreement and existing authorization records.
-        authorizationData = await apiRequest(
-            {{ url_for("parent_authorization_get") | tojson }}
-        );
+        const agreementUrl =
+    {{ url_for("parent_authorization_get") | tojson }}
+    + "?lang=" + encodeURIComponent(participant.lang || "en");
+
+authorizationData = await apiRequest(agreementUrl);
 
         document.getElementById("participant-name").textContent =
             participant.fullname;
