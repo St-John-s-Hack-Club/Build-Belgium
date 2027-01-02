@@ -39,7 +39,7 @@
             <h2>{{ registration.fullname }}</h2>
 
             <p>
-                {{ participant_email or "Email unavailable" }}
+                <a href="mailto:{{ participant_email }}">{{ participant_email or "Email unavailable" }}</a>
             </p>
         </div>
 
@@ -70,7 +70,7 @@
 
                 <div>
                     <span>Parent / guardian email</span>    
-                    <strong>{{ registration.parent_email or "Not provided" }}</strong>
+                    <strong><a href="mailto:{{ registration.parent_email or 'Not provided' }}">{{ registration.parent_email or 'Not provided' }}</a></strong>
                 </div>
 
                 <div>
